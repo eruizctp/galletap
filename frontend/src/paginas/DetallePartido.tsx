@@ -10,6 +10,7 @@ import {
   estrellas,
   horaPartido,
   mensajeError,
+  fotoPartido,
   nombreModalidad,
   tema,
 } from "@/lib/textos";
@@ -22,7 +23,7 @@ import { Cargando, Confeti, MensajeError } from "@/componentes/Aviso";
 import Cupos from "@/componentes/Cupos";
 import Radar from "@/componentes/Radar";
 import { IconoCompartir, IconoPin } from "@/componentes/Iconos";
-import { CanchaDeporte, IconoDeporte } from "@/componentes/Deporte";
+import { IconoDeporte } from "@/componentes/Deporte";
 
 type PartidoConOrganizador = Partido & {
   organizador: Perfil;
@@ -113,13 +114,15 @@ export default function DetallePartido() {
 
   return (
     <div className={`space-y-6 ${tema(partido.deporte)}`}>
-      {/* Portada del partido: la cancha del deporte en su color */}
-      <div className="aparece relative -mx-1 overflow-hidden rounded-3xl border border-verde/30 bg-fondo-2 px-5 py-6 shadow-[0_20px_60px_-30px_var(--brillo)]">
-        <CanchaDeporte
-          deporte={partido.deporte}
-          className="pointer-events-none absolute inset-x-3 top-1/2 w-[calc(100%-1.5rem)] -translate-y-1/2 text-verde opacity-[0.18]"
+      {/* Portada del partido: foto de la cancha (o la de su deporte) */}
+      <div className="aparece relative -mx-4 -mt-6 aspect-[4/3] overflow-hidden rounded-b-[2rem] border-b border-verde/40 shadow-[0_20px_60px_-30px_var(--brillo)]">
+        <img
+          src={fotoPartido(partido.deporte, partido.foto_url)}
+          alt={`Cancha de ${partido.cancha}`}
+          className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="relative flex items-center gap-3">
+        <div className="absolute inset-0 bg-gradient-to-t from-fondo via-fondo/40 to-transparent" />
+        <div className="absolute bottom-4 left-4 flex items-center gap-3">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-verde text-sobre-verde shadow-[0_0_30px_-6px_var(--brillo)]">
             <IconoDeporte deporte={partido.deporte} className="h-8 w-8" />
           </span>

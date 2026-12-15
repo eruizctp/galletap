@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
-import { DEPORTES, NIVELES, mensajeError, tema } from "@/lib/textos";
+import { DEPORTES, NIVELES, fotoPartido, mensajeError, tema } from "@/lib/textos";
+import { useSesion } from "@/lib/useSesion";
 import { buscarDireccion, obtenerUbicacion, type ResultadoDireccion } from "@/lib/ubicacion";
 import type { Deporte, Nivel } from "@/lib/tipos";
 import { MensajeError } from "@/componentes/Aviso";
 import { despertarAvisos } from "@/lib/despertarAvisos";
-import { IconoCamiseta, IconoPin } from "@/componentes/Iconos";
+import { IconoCamara, IconoCamiseta, IconoPin } from "@/componentes/Iconos";
 import Radar from "@/componentes/Radar";
 import { CanchaDeporte, IconoDeporte } from "@/componentes/Deporte";
 
@@ -125,6 +126,19 @@ function ElegirDeporte({ valor, onChange }: { valor: Deporte; onChange: (v: Depo
   );
 }
 
+// Achica la foto antes de subirla (los celulares sacan fotos de varios MB).
+async function achicarFoto(archivo: File, lado = 1400): Promise<Blob> {
+  const imagen = await createImageBitmap(archivo);
+  const escala = Math.min(1, lado / Math.max(imagen.width, imagen.height));
+  const lienzo = document.createElement("canvas");
+  lienzo.width = Math.round(imagen.width * escala);
+  lienzo.height = Math.round(imagen.height * escala);
+  lienzo.getContext("2d")!.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+  return new Promise((ok, mal) =>
+    lienzo.toBlob((b) => (b ? ok(b) : mal(new Error("No se pudo leer la foto"))), "image/jpeg", 0.82),
+  );
+}
+
 // Formato que se elige al cambiar de deporte: fútbol 7 o el primero de la lista.
 function formatoInicial(d: Deporte) {
   return d === "futbol" ? 7 : DEPORTES[d].formatos[0].n;
@@ -132,7 +146,10 @@ function formatoInicial(d: Deporte) {
 
 export default function NuevoPartido() {
   const navegar = useNavigate();
+  const { uid } = useSesion();
   const [cancha, setCancha] = useState("");
+  const [foto, setFoto] = useState<string | null>(null);
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [resultados, setResultados] = useState<ResultadoDireccion[]>([]);
   const [lugar, setLugar] = useState<ResultadoDireccion | null>(null);
@@ -157,6 +174,24 @@ export default function NuevoPartido() {
   function cambiarDeporte(d: Deporte) {
     setDeporte(d);
     cambiarFormato(formatoInicial(d));
+  }
+
+  async function subirFoto(archivo: File) {
+    if (!uid) return;
+    setError(null);
+    setSubiendoFoto(true);
+    try {
+      const ruta = `${uid}/partidos/${Date.now()}.jpg`;
+      const { error } = await supabase()
+        .storage.from("fotos")
+        .upload(ruta, await achicarFoto(archivo), { contentType: "image/jpeg" });
+      if (error) throw error;
+      setFoto(supabase().storage.from("fotos").getPublicUrl(ruta).data.publicUrl);
+    } catch (e) {
+      setError(mensajeError(e));
+    } finally {
+      setSubiendoFoto(false);
+    }
   }
 
   async function buscar() {
@@ -205,6 +240,7 @@ export default function NuevoPartido() {
       p_nivel: nivel,
       p_cupos: cupos,
       p_notas: notas.trim() || null,
+      p_foto_url: foto,
     });
     setEnviando(false);
     if (error) return setError(mensajeError(error));
@@ -263,6 +299,27 @@ export default function NuevoPartido() {
           onChange={(e) => setCancha(e.target.value)}
           maxLength={80}
         />
+      </div>
+
+      <div>
+        <p className="etiqueta">Foto de la cancha</p>
+        <label className="relative block aspect-[16/9] cursor-pointer overflow-hidden rounded-3xl border border-verde/40">
+          <img src={fotoPartido(deporte, foto)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <span className="absolute inset-0 bg-gradient-to-t from-fondo/90 to-transparent" />
+          <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-verde px-4 py-2 text-sm font-extrabold text-sobre-verde">
+            <IconoCamara className="h-5 w-5" />
+            {subiendoFoto ? "Subiendo…" : foto ? "Cambiar foto" : "Subir foto"}
+          </span>
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(e) => e.target.files?.[0] && subirFoto(e.target.files[0])}
+          />
+        </label>
+        <p className="mt-2 text-sm text-suave">
+          {foto ? "Así verán tu partido los jugadores." : "Opcional. Si no subes una, mostramos esta portada."}
+        </p>
       </div>
 
       <div className="space-y-2">
@@ -378,7 +435,7 @@ export default function NuevoPartido() {
           <strong className="text-texto">10 km</strong> y a los 30 min a <strong className="text-texto">20 km</strong>.
         </p>
       </div>
-      <button className="btn text-lg" disabled={enviando}>
+      <button className="btn text-lg" disabled={enviando || subiendoFoto}>
         {enviando ? "Publicando…" : "Publicar y buscar jugadores"}
       </button>
     </form>

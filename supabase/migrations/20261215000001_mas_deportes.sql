@@ -1,4 +1,4 @@
--- Galletapp: más deportes, no solo fútbol (decidido con Eduardo, 2026-12-15).
+-- Galletapp: más deportes, no solo fútbol, y foto de la cancha (decidido con Eduardo, 2026-12-15).
 -- Cada partido tiene un deporte y un formato (jugadores por equipo):
 --   fútbol 5, 6 o 7 · pádel dobles (2) · tenis singles (1) o dobles (2)
 --   básquetbol 3x3 o 5x5 · vóleibol 2x2, 4x4 o 6x6
@@ -48,6 +48,11 @@ alter table public.partidos add constraint partidos_modalidad_check check (publi
 -- No pueden faltar más jugadores de los que caben (el organizador juega).
 alter table public.partidos add constraint partidos_cupos_formato_check check (cupos < formato * 2);
 
+-- Foto de la cancha que sube el organizador (bucket "fotos"). Sin foto, la app
+-- muestra la portada de su deporte.
+alter table public.partidos add column foto_url text
+  check (foto_url is null or (foto_url ~ '^https://' and char_length(foto_url) <= 500));
+
 -- Deportes que juega cada persona. Los perfiles existentes quedan con fútbol.
 alter table public.perfiles add column deportes text[] not null default '{futbol}'
   check (cardinality(deportes) >= 1
@@ -62,7 +67,7 @@ drop function public.publicar_partido(text, text, float8, float8, timestamptz, s
 create or replace function public.publicar_partido(
   p_cancha text, p_direccion text, p_lat float8, p_lng float8,
   p_inicio timestamptz, p_formato smallint, p_nivel text, p_cupos smallint, p_notas text default null,
-  p_deporte text default 'futbol'
+  p_deporte text default 'futbol', p_foto_url text default null
 )
 returns uuid
 language plpgsql security definer set search_path = public
@@ -84,8 +89,8 @@ begin
   if p_cupos >= p_formato * 2 then
     raise exception 'No pueden faltar tantos jugadores en %', nombre_modalidad(p_deporte, p_formato);
   end if;
-  insert into partidos (organizador_id, cancha, direccion, lat, lng, inicio, deporte, formato, nivel, cupos, notas)
-    values (auth.uid(), p_cancha, p_direccion, p_lat, p_lng, p_inicio, p_deporte, p_formato, p_nivel, p_cupos, p_notas)
+  insert into partidos (organizador_id, cancha, direccion, lat, lng, inicio, deporte, formato, nivel, cupos, notas, foto_url)
+    values (auth.uid(), p_cancha, p_direccion, p_lat, p_lng, p_inicio, p_deporte, p_formato, p_nivel, p_cupos, p_notas, p_foto_url)
     returning id into nuevo;
   return nuevo;
 end;
@@ -99,7 +104,7 @@ drop function public.partidos_cercanos(float8, float8);
 
 create or replace function public.partidos_cercanos(p_lat float8, p_lng float8)
 returns table (
-  id uuid, cancha text, direccion text, inicio timestamptz, deporte text, formato smallint, nivel text,
+  id uuid, cancha text, direccion text, inicio timestamptz, deporte text, formato smallint, nivel text, foto_url text,
   cupos smallint, cupos_libres int, notas text, distancia_km float8, radio_km int,
   organizador_nombre text, organizador_calificacion numeric, mi_estado text
 )
@@ -115,7 +120,7 @@ begin
   if esta_bloqueado(auth.uid()) then return; end if;
 
   return query
-  select p.id, p.cancha, p.direccion, p.inicio, p.deporte, p.formato, p.nivel, p.cupos,
+  select p.id, p.cancha, p.direccion, p.inicio, p.deporte, p.formato, p.nivel, p.foto_url, p.cupos,
     (p.cupos - (select count(*) from postulaciones a where a.partido_id = p.id and a.estado = 'aceptado'))::int,
     p.notas,
     round(distancia_km(p_lat, p_lng, p.lat, p.lng)::numeric, 1)::float8,

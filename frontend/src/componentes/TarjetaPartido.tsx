@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { NIVELES, horaPartido, nombreModalidad, tema } from "@/lib/textos";
+import { NIVELES, fotoPartido, horaPartido, nombreModalidad, tema } from "@/lib/textos";
 import type { Deporte, Nivel } from "@/lib/tipos";
 import { IconoPin } from "@/componentes/Iconos";
-import { CanchaDeporte, IconoDeporte } from "@/componentes/Deporte";
+import { IconoDeporte } from "@/componentes/Deporte";
 
 interface Props {
   id: string;
@@ -11,6 +11,7 @@ interface Props {
   deporte: Deporte;
   formato: number;
   nivel: Nivel;
+  foto_url?: string | null;
   faltan?: number;
   distanciaKm?: number;
   pie?: React.ReactNode;
@@ -30,6 +31,7 @@ export default function TarjetaPartido({
   deporte,
   formato,
   nivel,
+  foto_url,
   faltan,
   distanciaKm,
   pie,
@@ -37,10 +39,11 @@ export default function TarjetaPartido({
   const { dia, hora } = separarHora(inicio);
   return (
     <article className={`tarjeta tarjeta-viva space-y-4 overflow-hidden ${tema(deporte)}`}>
-      {/* Dibujo de la cancha del deporte, de fondo */}
-      <CanchaDeporte
-        deporte={deporte}
-        className="pointer-events-none absolute -right-6 -top-3 w-44 rotate-[-8deg] text-verde opacity-[0.13]"
+      {/* Foto de la cancha a la derecha, fundida con la tarjeta */}
+      <img
+        src={fotoPartido(deporte, foto_url)}
+        alt=""
+        className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/3 object-cover opacity-40 [mask-image:linear-gradient(to_left,black,transparent)]"
       />
       {/* Franja de color a la izquierda: color del deporte si busca gente */}
       <span

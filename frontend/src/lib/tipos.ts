@@ -31,6 +31,7 @@ export interface Partido {
   nivel: Nivel;
   cupos: number;
   notas: string | null;
+  foto_url: string | null;
   estado: "abierto" | "completo" | "cancelado";
   creado_en: string;
 }
@@ -43,6 +44,7 @@ export interface PartidoCercano {
   deporte: Deporte;
   formato: number;
   nivel: Nivel;
+  foto_url: string | null;
   cupos: number;
   cupos_libres: number;
   notas: string | null;

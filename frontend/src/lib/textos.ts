@@ -30,6 +30,11 @@ export function tema(deporte: Deporte) {
   return `tema-${deporte}`;
 }
 
+// Foto del partido: la que subió el organizador o la portada de su deporte.
+export function fotoPartido(deporte: Deporte, foto: string | null | undefined): string {
+  return foto || `/canchas/${deporte}.jpg`;
+}
+
 // "Fútbol 7", "Pádel", "Tenis dobles", "Básquetbol 3x3".
 export function nombreModalidad(deporte: Deporte, formato: number): string {
   const d = DEPORTES[deporte] ?? DEPORTES.futbol;

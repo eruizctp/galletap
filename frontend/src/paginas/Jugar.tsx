@@ -6,6 +6,7 @@ import { ESTADOS, mensajeError } from "@/lib/textos";
 import { obtenerUbicacion, type Punto } from "@/lib/ubicacion";
 import type { EstadoPostulacion, Partido, PartidoCercano } from "@/lib/tipos";
 import TarjetaPartido from "@/componentes/TarjetaPartido";
+import MazoPartidos from "@/componentes/MazoPartidos";
 import { Cargando, MensajeError } from "@/componentes/Aviso";
 import ActivarAvisos from "@/componentes/ActivarAvisos";
 import { despertarAvisos } from "@/lib/despertarAvisos";
@@ -17,6 +18,8 @@ interface MiPostulacion {
   partido: Partido;
 }
 
+const CLAVE_PASADOS = "galletapp:pasados";
+
 export default function Jugar() {
   const navegar = useNavigate();
   const { cargando, uid, perfil } = useSesion();
@@ -25,6 +28,25 @@ export default function Jugar() {
   const [mios, setMios] = useState<MiPostulacion[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  // Partidos que el jugador pasó (deslizó a la izquierda). Se guardan en este celular.
+  const [pasados, setPasados] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(CLAVE_PASADOS) ?? "[]");
+    } catch {
+      return [];
+    }
+  });
+
+  function pasar(id: string) {
+    const nuevos = [...pasados.slice(-100), id];
+    setPasados(nuevos);
+    localStorage.setItem(CLAVE_PASADOS, JSON.stringify(nuevos));
+  }
+
+  function verDeNuevo() {
+    setPasados([]);
+    localStorage.removeItem(CLAVE_PASADOS);
+  }
 
   useEffect(() => {
     if (!cargando && uid && !perfil) navegar("/perfil", { replace: true });
@@ -90,7 +112,9 @@ export default function Jugar() {
 
   if (cargando || !perfil) return <Cargando />;
   const bloqueado = perfil.bloqueado_hasta && new Date(perfil.bloqueado_hasta) > new Date();
-  const disponibles = (partidos ?? []).filter((p) => p.mi_estado == null || p.mi_estado === "retirado");
+  const sinPostular = (partidos ?? []).filter((p) => p.mi_estado == null || p.mi_estado === "retirado");
+  const disponibles = sinPostular.filter((p) => !pasados.includes(p.id));
+  const hayPasados = sinPostular.length > disponibles.length;
 
   return (
     <div className="space-y-8">
@@ -101,8 +125,44 @@ export default function Jugar() {
         </h1>
       </header>
 
-      <ActivarAvisos />
-
+      <section className="space-y-3" aria-labelledby="cerca">
+        <h2 id="cerca" className="sobretitulo">
+          Cerca tuyo, buscando gente
+        </h2>
+        {bloqueado ? (
+          <p className="tarjeta border-alerta-texto/30 bg-alerta-fondo text-alerta-texto">
+            Tu cuenta está bloqueada temporalmente por faltas. Revisa tu{" "}
+            <Link to="/perfil" className="font-bold underline">
+              perfil
+            </Link>
+            .
+          </p>
+        ) : (
+          <>
+            <MensajeError texto={error} />
+            {partidos == null && !error && <Cargando />}
+            {partidos != null && disponibles.length === 0 && (
+              <div className="tarjeta aparece space-y-5 py-8 text-center">
+                <Radar tam={180} />
+                <div>
+                  <p className="titulo text-2xl">{hayPasados ? "Ya los viste todos" : "Cancha tranquila por ahora"}</p>
+                  <p className="mt-1 text-sm text-suave">
+                    No hay partidos buscando jugadores cerca. Te avisamos apenas aparezca uno.
+                  </p>
+                </div>
+              </div>
+            )}
+            {disponibles.length > 0 && (
+              <MazoPartidos partidos={disponibles} ocupado={ocupado != null} onApuntarme={apuntarme} onPasar={pasar} />
+            )}
+            {partidos != null && disponibles.length === 0 && hayPasados && (
+              <button type="button" className="btn-sec" onClick={verDeNuevo}>
+                Ver de nuevo los que pasé
+              </button>
+            )}
+          </>
+        )}
+      </section>
       {mios.length > 0 && (
         <section className="space-y-3" aria-labelledby="mis-partidos">
           <h2 id="mis-partidos" className="sobretitulo">
@@ -129,53 +189,7 @@ export default function Jugar() {
           </div>
         </section>
       )}
-
-      <section className="space-y-3" aria-labelledby="cerca">
-        <h2 id="cerca" className="sobretitulo">
-          Cerca tuyo, buscando gente
-        </h2>
-        {bloqueado ? (
-          <p className="tarjeta border-alerta-texto/30 bg-alerta-fondo text-alerta-texto">
-            Tu cuenta está bloqueada temporalmente por faltas. Revisa tu{" "}
-            <Link to="/perfil" className="font-bold underline">
-              perfil
-            </Link>
-            .
-          </p>
-        ) : (
-          <>
-            <MensajeError texto={error} />
-            {partidos == null && !error && <Cargando />}
-            {partidos != null && disponibles.length === 0 && (
-              <div className="tarjeta aparece space-y-5 py-8 text-center">
-                <Radar tam={180} />
-                <div>
-                  <p className="titulo text-2xl">Cancha tranquila por ahora</p>
-                  <p className="mt-1 text-sm text-suave">
-                    No hay partidos buscando jugadores cerca. Te avisamos apenas aparezca uno.
-                  </p>
-                </div>
-              </div>
-            )}
-            <div className="escalonado space-y-3">
-              {disponibles.map((p) => (
-                <TarjetaPartido
-                  key={p.id}
-                  {...p}
-                  nivel={p.nivel}
-                  faltan={p.cupos_libres}
-                  distanciaKm={p.distancia_km}
-                  pie={
-                    <button className="btn" disabled={ocupado === p.id} onClick={() => apuntarme(p.id)}>
-                      {ocupado === p.id ? "Enviando…" : "Me apunto"}
-                    </button>
-                  }
-                />
-              ))}
-            </div>
-          </>
-        )}
-      </section>
+      <ActivarAvisos />
     </div>
   );
 }

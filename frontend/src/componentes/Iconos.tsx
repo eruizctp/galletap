@@ -140,3 +140,20 @@ export function IconoVoley({ className, style }: Props) {
     </svg>
   );
 }
+
+export function IconoX({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+export function IconoCamara({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}

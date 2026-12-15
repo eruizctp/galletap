@@ -46,6 +46,8 @@ supabase/
 - Los colores son variables en `frontend/src/index.css` con los mismos nombres que el design system, en tema claro y oscuro. Nunca colores fijos de Tailwind (`text-white`, `red-700`…).
 - Texto sobre `verde` en `sobre-verde`; bordes de controles en `borde-control`; horas en 24 h.
 - Cada deporte tiene color (`--deporte-*`), ícono y dibujo de cancha (`componentes/Deporte.tsx`). La clase `tema-<deporte>` (función `tema()` en `lib/textos.ts`) cambia `--verde` y `--brillo` al color del deporte, así botones, chips y cupos se tiñen solos.
+- Cada partido puede llevar foto de la cancha (`partidos.foto_url`, bucket `fotos`, ruta `<uid>/partidos/…`). Sin foto se usa la portada del deporte en `frontend/public/canchas/` (generadas con `scripts/portadas_canchas.py`).
+- Jugar es un mazo de cartas: derecha = me apunto, izquierda = paso (los pasados se guardan en el celular).
 
 ## Reglas del producto (decididas con Eduardo, 2026-10-29)
 

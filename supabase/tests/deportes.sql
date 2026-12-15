@@ -42,6 +42,18 @@ insert into d select 'id_sin_deporte',
   public.publicar_partido('Cancha Y', null, -33.4, -70.5, now() + interval '1 hour', 5::smallint, 'recreativo', 1::smallint);
 insert into d select 'sin_deporte', deporte from public.partidos where id = (select v::uuid from d where k = 'id_sin_deporte');
 
+-- Foto de la cancha: se guarda si es https, se rechaza si no.
+insert into d select 'id_foto',
+  public.publicar_partido('Cancha F', null, -33.4, -70.5, now() + interval '1 hour', 5::smallint, 'recreativo', 1::smallint,
+    null, 'futbol', 'https://x.supabase.co/storage/v1/object/public/fotos/a/b.jpg');
+insert into d select 'foto', case when foto_url like 'https://%' then 'guardada' else 'no' end
+  from public.partidos where id = (select v::uuid from d where k = 'id_foto');
+do $$ begin
+  perform public.publicar_partido('Cancha G', null, -33.4, -70.5, now() + interval '1 hour', 5::smallint, 'recreativo', 1::smallint,
+    null, 'futbol', 'javascript:alert(1)');
+  insert into d values ('foto_mala', 'aceptado');
+exception when others then insert into d values ('foto_mala', 'rechazado'); end $$;
+
 -- Un perfil no puede quedar sin deportes ni con uno inventado.
 do $$ begin
   update public.perfiles set deportes = '{}' where nombre = 'Medio 8km';
@@ -52,4 +64,4 @@ do $$ begin
   insert into d values ('perfil_deporte_raro', 'aceptado');
 exception when others then insert into d values ('perfil_deporte_raro', 'rechazado'); end $$;
 
-select * from d where k not in ('padel', 'id_sin_deporte');
+select * from d where k not in ('padel', 'id_sin_deporte', 'id_foto');
