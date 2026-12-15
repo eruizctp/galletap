@@ -18,6 +18,12 @@ supabase/
   config.toml        configuración local de Supabase CLI
 ```
 
+## Forma de trabajo con Eduardo (decidida 2026-12-15)
+
+- Cuando Eduardo pide algo, Claude lo hace completo sin preguntar en cada paso: rama, código, migración, pruebas, PR y vista previa.
+- Eduardo revisa **maquetas**: con cada cambio de pantallas, Claude le muestra capturas de las pantallas nuevas o cambiadas (celular, 390 px) y él aprueba o pide ajustes.
+- Unir el PR a `main` (producción) solo con el "dale" de Eduardo.
+
 ## Ambientes y ramas
 
 - Por ahora hay **un solo ambiente**: `main` → proyecto Supabase "galletapp" y Vercel. La app aún no está abierta al público.
