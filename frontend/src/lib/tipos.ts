@@ -1,4 +1,5 @@
 export type Posicion = "arquero" | "defensa" | "medio" | "delantero" | "cualquiera";
+export type Deporte = "futbol" | "padel" | "tenis" | "basquetbol" | "voleibol";
 export type Nivel = "recreativo" | "intermedio" | "competitivo";
 export type EstadoPostulacion = "pendiente" | "aceptado" | "rechazado" | "retirado";
 
@@ -7,6 +8,7 @@ export interface Perfil {
   nombre: string;
   foto_url: string | null;
   posicion: Posicion;
+  deportes: Deporte[];
   distancia_max_km: number;
   lat: number | null;
   lng: number | null;
@@ -24,10 +26,12 @@ export interface Partido {
   lat: number;
   lng: number;
   inicio: string;
-  formato: 5 | 6 | 7;
+  deporte: Deporte;
+  formato: number;
   nivel: Nivel;
   cupos: number;
   notas: string | null;
+  foto_url: string | null;
   estado: "abierto" | "completo" | "cancelado";
   creado_en: string;
 }
@@ -37,8 +41,10 @@ export interface PartidoCercano {
   cancha: string;
   direccion: string | null;
   inicio: string;
+  deporte: Deporte;
   formato: number;
   nivel: Nivel;
+  foto_url: string | null;
   cupos: number;
   cupos_libres: number;
   notas: string | null;
