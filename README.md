@@ -1,12 +1,12 @@
-# Galletapp ⚽
+# Galletapp
 
-Web móvil para completar pichangas (fútbol 5, 6 y 7) a las que les faltan 1 a 3 jugadores el mismo día.
-Piloto gratis en Santiago.
+Web móvil para completar partidos a los que les faltan 1 a 3 jugadores el mismo día: fútbol (5, 6 y 7), pádel,
+tenis (singles y dobles), básquetbol (3x3 y 5x5) y vóleibol (2x2, 4x4 y 6x6). Gratis para todos. Piloto en Santiago.
 
 ## Cómo funciona
 
-- **Organizador:** publica cancha, hora (próximas 24 h), formato, nivel y cuántos faltan. Acepta o rechaza a quienes se apuntan, marca asistencia y califica.
-- **Jugador:** entra con correo y contraseña o con su cuenta de Google, deja su celular para coordinar por WhatsApp, arma un perfil simple (nombre, foto, posición, distancia máxima, zona) y se apunta a partidos cerca.
+- **Organizador:** publica deporte, formato, cancha, hora (próximas 24 h), nivel y cuántos faltan. Acepta o rechaza a quienes se apuntan, marca asistencia y califica.
+- **Jugador:** entra con correo y contraseña o con su cuenta de Google, deja su celular para coordinar por WhatsApp, arma un perfil simple (nombre, foto, deportes que juega, posición si juega fútbol, distancia máxima, zona) y se apunta a partidos cerca de sus deportes.
 - **Búsqueda que se amplía:** un partido se muestra y se avisa a jugadores a 5 km; a los 15 min, a 10 km; a los 30 min, a 20 km. Nunca más lejos que la distancia máxima del jugador.
 - **Confianza:** calificaciones de 1 a 5 entre participantes. Si un confirmado no llega, cuenta como falta y una nota de 1. Con 2 faltas en 90 días queda bloqueado 14 días.
 - **Contacto:** organizador y confirmados ven sus teléfonos y se escriben por WhatsApp. El pago se hace directo al organizador.

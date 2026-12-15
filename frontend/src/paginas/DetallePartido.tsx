@@ -2,7 +2,18 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
 import { useSesion } from "@/lib/useSesion";
-import { ESTADOS, NIVELES, POSICIONES, enlaceWhatsapp, estrellas, horaPartido, mensajeError } from "@/lib/textos";
+import {
+  ESTADOS,
+  NIVELES,
+  POSICIONES,
+  enlaceWhatsapp,
+  estrellas,
+  horaPartido,
+  mensajeError,
+  fotoPartido,
+  nombreModalidad,
+  tema,
+} from "@/lib/textos";
 import { obtenerUbicacion } from "@/lib/ubicacion";
 import { despertarAvisos } from "@/lib/despertarAvisos";
 import type { Contacto, Partido, Perfil, Postulacion } from "@/lib/tipos";
@@ -12,6 +23,7 @@ import { Cargando, Confeti, MensajeError } from "@/componentes/Aviso";
 import Cupos from "@/componentes/Cupos";
 import Radar from "@/componentes/Radar";
 import { IconoCompartir, IconoPin } from "@/componentes/Iconos";
+import { IconoDeporte } from "@/componentes/Deporte";
 
 type PartidoConOrganizador = Partido & {
   organizador: Perfil;
@@ -82,7 +94,7 @@ export default function DetallePartido() {
   }
 
   async function compartir() {
-    const texto = `Nos falta${partido!.cupos > 1 ? "n" : ""} ${partido!.cupos} para fútbol ${partido!.formato} ${horaPartido(partido!.inicio)} en ${partido!.cancha}. Apúntate en Galletapp:`;
+    const texto = `Nos falta${partido!.cupos > 1 ? "n" : ""} ${partido!.cupos} para ${nombreModalidad(partido!.deporte, partido!.formato).toLowerCase()} ${horaPartido(partido!.inicio)} en ${partido!.cancha}. Apúntate en Galletapp:`;
     const url = window.location.href;
     if (navigator.share) await navigator.share({ text: texto, url }).catch(() => {});
     else window.open(`https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}`);
@@ -101,11 +113,29 @@ export default function DetallePartido() {
   const puedeCalificar = participo && yaEmpezo && ahora - new Date(partido.inicio).getTime() < 3 * 86_400_000;
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${tema(partido.deporte)}`}>
+      {/* Portada del partido: foto de la cancha (o la de su deporte) */}
+      <div className="aparece relative -mx-4 -mt-6 aspect-[4/3] overflow-hidden rounded-b-[2rem] border-b border-verde/40 shadow-[0_20px_60px_-30px_var(--brillo)]">
+        <img
+          src={fotoPartido(partido.deporte, partido.foto_url)}
+          alt={`Cancha de ${partido.cancha}`}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-fondo via-fondo/40 to-transparent" />
+        <div className="absolute bottom-4 left-4 flex items-center gap-3">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-verde text-sobre-verde shadow-[0_0_30px_-6px_var(--brillo)]">
+            <IconoDeporte deporte={partido.deporte} className="h-8 w-8" />
+          </span>
+          <div>
+            <p className="titulo text-3xl text-verde">{nombreModalidad(partido.deporte, partido.formato)}</p>
+            <p className="text-sm font-semibold text-texto">
+              {horaPartido(partido.inicio)} · {NIVELES[partido.nivel]}
+            </p>
+          </div>
+        </div>
+      </div>
+
       <header className="aparece">
-        <p className="sobretitulo">
-          {horaPartido(partido.inicio)} · Fútbol {partido.formato} · {NIVELES[partido.nivel]}
-        </p>
         <h1 className="titulo mt-2 text-5xl">{partido.cancha}</h1>
         {partido.direccion && (
           <a
@@ -206,7 +236,7 @@ export default function DetallePartido() {
             )}
             {pendientes.map((p) => (
               <div key={p.id} className="tarjeta aparece space-y-3 border-caramelo/40">
-                <FilaJugador jugador={p.jugador} />
+                <FilaJugador futbol={partido.deporte === "futbol"} jugador={p.jugador} />
                 <div className="flex gap-2">
                   <button
                     className="btn-chico flex-1 bg-verde text-sobre-verde"
@@ -250,7 +280,11 @@ export default function DetallePartido() {
               return (
                 <div key={c.jugador_id} className="tarjeta space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    {perfil ? <FilaJugador jugador={perfil} rol={c.rol} /> : <p>{c.nombre}</p>}
+                    {perfil ? (
+                      <FilaJugador futbol={partido.deporte === "futbol"} jugador={perfil} rol={c.rol} />
+                    ) : (
+                      <p>{c.nombre}</p>
+                    )}
                     {c.telefono && !yaEmpezo && (
                       <a
                         className="btn-chico shrink-0 bg-verde text-sobre-verde"
@@ -324,7 +358,7 @@ export default function DetallePartido() {
   );
 }
 
-function FilaJugador({ jugador, rol }: { jugador: Perfil; rol?: string }) {
+function FilaJugador({ jugador, rol, futbol }: { jugador: Perfil; rol?: string; futbol?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <Avatar nombre={jugador.nombre} foto={jugador.foto_url} />
@@ -334,7 +368,8 @@ function FilaJugador({ jugador, rol }: { jugador: Perfil; rol?: string }) {
           {rol === "organizador" && <span className="chip ml-2 border-caramelo/40 text-caramelo">Organiza</span>}
         </p>
         <p className="text-sm text-suave">
-          {POSICIONES[jugador.posicion]} · {estrellas(jugador.calificacion_promedio)}
+          {futbol && `${POSICIONES[jugador.posicion]} · `}
+          {estrellas(jugador.calificacion_promedio)}
           {jugador.faltas > 0 && ` · ${jugador.faltas} falta${jugador.faltas > 1 ? "s" : ""}`}
         </p>
       </div>

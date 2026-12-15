@@ -100,3 +100,60 @@ export function IconoCamiseta({ className, style }: Props) {
     </svg>
   );
 }
+
+export function IconoPaleta({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <ellipse cx="14.5" cy="9.5" rx="6" ry="7" transform="rotate(45 14.5 9.5)" />
+      <path d="m10 14-6 6" strokeWidth="3" />
+      <circle cx="12.5" cy="8.5" r=".8" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="7.5" r=".8" fill="currentColor" stroke="none" />
+      <circle cx="16.5" cy="10.5" r=".8" fill="currentColor" stroke="none" />
+      <circle cx="13.5" cy="11.5" r=".8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconoTenis({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M5.6 5.6a9 9 0 0 1 0 12.8M18.4 5.6a9 9 0 0 0 0 12.8" />
+    </svg>
+  );
+}
+
+export function IconoBasquet({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3v18M5.6 5.6c2.5 2.6 2.5 10.2 0 12.8M18.4 5.6c-2.5 2.6-2.5 10.2 0 12.8" />
+    </svg>
+  );
+}
+
+export function IconoVoley({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5M12 3c-4 2-6 6-5.5 10.5M19.8 16.5c-1-4.5-4.6-7.4-9-7.6M4.2 16.5c3.4 3 8 3.6 12 1.5" />
+    </svg>
+  );
+}
+
+export function IconoX({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+export function IconoCamara({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}

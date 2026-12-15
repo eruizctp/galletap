@@ -1,6 +1,6 @@
 # Galletapp — manual para agentes
 
-Web móvil para completar pichangas (fútbol 5, 6 y 7) a las que les faltan 1 a 3 jugadores el mismo día. Piloto gratis en Santiago. Usuario principal: el organizador. Se escribe en español (Chile), en código, commits, PRs y textos de la app.
+Web móvil para completar partidos de fútbol, pádel, tenis, básquetbol y vóleibol a los que les faltan 1 a 3 jugadores el mismo día. Gratis para todos; piloto en Santiago. Usuario principal: el organizador. Se escribe en español (Chile), en código, commits, PRs y textos de la app.
 
 ## Estructura (igual a Cierra, con Supabase en vez de backend propio)
 
@@ -17,6 +17,12 @@ supabase/
   tests/             pruebas de reglas sobre Postgres (correr.sh)
   config.toml        configuración local de Supabase CLI
 ```
+
+## Forma de trabajo con Eduardo (decidida 2026-12-15)
+
+- Cuando Eduardo pide algo, Claude lo hace completo sin preguntar en cada paso: rama, código, migración, pruebas, PR y vista previa.
+- Eduardo revisa **maquetas**: con cada cambio de pantallas, Claude le muestra capturas de las pantallas nuevas o cambiadas (celular, 390 px) y él aprueba o pide ajustes.
+- Cuando Eduardo aprueba las maquetas, ese es el visto bueno para unir el PR a `main` (producción). Sin aprobación no se une.
 
 ## Ambientes y ramas
 
@@ -39,6 +45,9 @@ supabase/
 - Design system: https://claude.ai/artifact/1wHFQs2wWPA7VUcVKjzJyU (colores, tipografía, espacios, radios, componentes y tono). Leer su README antes de crear o cambiar pantallas.
 - Los colores son variables en `frontend/src/index.css` con los mismos nombres que el design system, en tema claro y oscuro. Nunca colores fijos de Tailwind (`text-white`, `red-700`…).
 - Texto sobre `verde` en `sobre-verde`; bordes de controles en `borde-control`; horas en 24 h.
+- Cada deporte tiene color (`--deporte-*`), ícono y dibujo de cancha (`componentes/Deporte.tsx`). La clase `tema-<deporte>` (función `tema()` en `lib/textos.ts`) cambia `--verde` y `--brillo` al color del deporte, así botones, chips y cupos se tiñen solos.
+- Cada partido puede llevar foto de la cancha (`partidos.foto_url`, bucket `fotos`, ruta `<uid>/partidos/…`). Sin foto se usa la portada del deporte en `frontend/public/canchas/` (generadas con `scripts/portadas_canchas.py`).
+- Jugar es un mazo de cartas: derecha = me apunto, izquierda = paso (los pasados se guardan en el celular).
 
 ## Reglas del producto (decididas con Eduardo, 2026-10-29)
 
@@ -47,6 +56,13 @@ supabase/
 - Organizador acepta o rechaza; al llenarse los cupos el partido queda completo.
 - No llegar = falta + nota 1. Dos faltas en 90 días = bloqueo de 14 días.
 - Sin pagos en la app. Fuera de esta etapa: buscar equipo rival y pagos.
+
+## Más deportes y modelo gratis (decidido con Eduardo, 2026-12-15)
+
+- La app es gratis para organizadores y jugadores: no se cobra nada, ni suscripción ni comisión.
+- Deportes y formatos (jugadores por equipo), definidos en `modalidad_valida()` y en `DEPORTES` de `frontend/src/lib/textos.ts` (deben calzar): fútbol 5/6/7, pádel dobles, tenis singles/dobles, básquetbol 3x3/5x5, vóleibol 2x2/4x4/6x6.
+- No pueden faltar más jugadores de los que caben: cupos < 2 × formato (tenis singles: 1).
+- Cada perfil elige sus deportes (`perfiles.deportes`) y solo ve y recibe avisos de partidos de esos deportes. La posición solo se pide para fútbol.
 
 ## Trampas conocidas
 

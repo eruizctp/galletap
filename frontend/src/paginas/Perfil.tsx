@@ -2,17 +2,19 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
 import { useSesion } from "@/lib/useSesion";
-import { POSICIONES, estrellas, mensajeError, normalizarCelular } from "@/lib/textos";
+import { DEPORTES, POSICIONES, estrellas, mensajeError, normalizarCelular, tema } from "@/lib/textos";
 import { obtenerUbicacion } from "@/lib/ubicacion";
-import type { Posicion } from "@/lib/tipos";
+import type { Deporte, Posicion } from "@/lib/tipos";
 import Avatar from "@/componentes/Avatar";
 import { Cargando, MensajeError } from "@/componentes/Aviso";
 import { IconoCheck, IconoPin } from "@/componentes/Iconos";
+import { IconoDeporte } from "@/componentes/Deporte";
 
 export default function PaginaPerfil() {
   const navegar = useNavigate();
   const { cargando, uid, perfil } = useSesion();
   const [nombre, setNombre] = useState("");
+  const [deportes, setDeportes] = useState<Deporte[]>(["futbol"]);
   const [posicion, setPosicion] = useState<Posicion>("cualquiera");
   const [distancia, setDistancia] = useState(10);
   const [punto, setPunto] = useState<{ lat: number; lng: number } | null>(null);
@@ -25,6 +27,7 @@ export default function PaginaPerfil() {
   useEffect(() => {
     if (!perfil) return;
     setNombre(perfil.nombre);
+    setDeportes(perfil.deportes?.length ? perfil.deportes : ["futbol"]);
     setPosicion(perfil.posicion);
     setDistancia(perfil.distancia_max_km);
     setFoto(perfil.foto_url);
@@ -71,6 +74,10 @@ export default function PaginaPerfil() {
     setFoto(`${data.publicUrl}?v=${Date.now()}`);
   }
 
+  function alternarDeporte(d: Deporte) {
+    setDeportes((actual) => (actual.includes(d) ? actual.filter((x) => x !== d) : [...actual, d]));
+  }
+
   async function usarUbicacion() {
     setError(null);
     try {
@@ -93,12 +100,17 @@ export default function PaginaPerfil() {
       setError("Escribe tu celular chileno, por ejemplo 9 1234 5678");
       return;
     }
+    if (deportes.length === 0) {
+      setError("Elige al menos un deporte");
+      return;
+    }
     setGuardando(true);
     const { error } = await supabase()
       .from("perfiles")
       .upsert({
         id: uid,
         nombre: nombre.trim(),
+        deportes,
         posicion,
         distancia_max_km: distancia,
         foto_url: foto,
@@ -107,7 +119,9 @@ export default function PaginaPerfil() {
       });
     const { error: errorCelular } = error
       ? { error: null }
-      : await supabase().from("celulares").upsert({ id: uid, celular: telefono, actualizado_en: new Date().toISOString() });
+      : await supabase()
+          .from("celulares")
+          .upsert({ id: uid, celular: telefono, actualizado_en: new Date().toISOString() });
     setGuardando(false);
     if (error || errorCelular) {
       setError(mensajeError(error ?? errorCelular));
@@ -208,26 +222,60 @@ export default function PaginaPerfil() {
             onChange={(e) => setCelular(e.target.value)}
           />
         </div>
-        <p className="mt-2 text-sm text-suave">Solo lo ven el organizador y los jugadores confirmados de tus partidos.</p>
+        <p className="mt-2 text-sm text-suave">
+          Solo lo ven el organizador y los jugadores confirmados de tus partidos.
+        </p>
       </div>
 
       <div>
-        <label className="etiqueta" htmlFor="posicion">
-          Posición
-        </label>
-        <select
-          id="posicion"
-          className="campo"
-          value={posicion}
-          onChange={(e) => setPosicion(e.target.value as Posicion)}
-        >
-          {Object.entries(POSICIONES).map(([v, t]) => (
-            <option key={v} value={v}>
-              {t}
-            </option>
-          ))}
-        </select>
+        <p className="etiqueta">¿Qué juegas?</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Deportes que juegas">
+          {(Object.keys(DEPORTES) as Deporte[]).map((d) => {
+            const activo = deportes.includes(d);
+            return (
+              <button
+                type="button"
+                aria-pressed={activo}
+                key={d}
+                onClick={() => alternarDeporte(d)}
+                className={`${tema(d)} flex items-center gap-1.5 rounded-2xl border px-4 py-2.5 text-sm font-extrabold transition-all duration-300 active:scale-95 ${
+                  activo
+                    ? "border-verde bg-verde text-sobre-verde shadow-[0_0_20px_-6px_var(--brillo)]"
+                    : "border-borde-control bg-fondo-2 text-suave hover:text-texto"
+                }`}
+              >
+                {activo ? (
+                  <IconoCheck className="h-4 w-4" />
+                ) : (
+                  <IconoDeporte deporte={d} className="h-4 w-4 text-verde" />
+                )}
+                {DEPORTES[d].nombre}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-sm text-suave">Solo te avisamos de partidos de estos deportes.</p>
       </div>
+
+      {deportes.includes("futbol") && (
+        <div>
+          <label className="etiqueta" htmlFor="posicion">
+            Posición en fútbol
+          </label>
+          <select
+            id="posicion"
+            className="campo"
+            value={posicion}
+            onChange={(e) => setPosicion(e.target.value as Posicion)}
+          >
+            {Object.entries(POSICIONES).map(([v, t]) => (
+              <option key={v} value={v}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div>
         <label className="etiqueta" htmlFor="distancia">

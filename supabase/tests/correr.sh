@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 
 archivos=(-f supabase/tests/stub_supabase.sql)
 for m in supabase/migrations/*.sql; do archivos+=(-f "$m"); done
-archivos+=(-f supabase/tests/flujo.sql -f supabase/tests/avisos.sql -f supabase/tests/google.sql)
+archivos+=(-f supabase/tests/flujo.sql -f supabase/tests/avisos.sql -f supabase/tests/google.sql -f supabase/tests/deportes.sql)
 
 salida=$(psql -v ON_ERROR_STOP=1 -q "${archivos[@]}" 2>&1)
 echo "$salida"
@@ -32,4 +32,15 @@ revisar "otro_ve_celulares 0"
 revisar "celular_invalido rechazado"
 revisar "google_con_celular true"
 revisar "contacto_google \\+56955555555"
+revisar "ve_cerca +\| padel 2"
+revisar "ve_medio +\| nada"
+revisar "aviso_padel +\| Cerca 3km: Falta 1 para pádel$"
+revisar "formato_invalido +\| rechazado"
+revisar "tenis_singles_2 +\| rechazado"
+revisar "basquet_3x3 +\| aceptado"
+revisar "sin_deporte +\| futbol"
+revisar "perfil_sin_deportes +\| rechazado"
+revisar "perfil_deporte_raro +\| rechazado"
+revisar "foto +\| guardada"
+revisar "foto_mala +\| rechazado"
 echo "Todas las pruebas de la base pasaron ✓"

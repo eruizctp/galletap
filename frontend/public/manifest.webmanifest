@@ -1,7 +1,7 @@
 {
   "name": "Galletapp",
   "short_name": "Galletapp",
-  "description": "Completa tu pichanga con jugadores cerca de la cancha.",
+  "description": "Completa tu partido con jugadores cerca de la cancha.",
   "start_url": "/partidos",
   "display": "standalone",
   "background_color": "#f4f7f2",
