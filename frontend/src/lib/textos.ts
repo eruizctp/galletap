@@ -1,4 +1,38 @@
-import type { EstadoPostulacion, Nivel, Posicion } from "./tipos";
+import type { Deporte, EstadoPostulacion, Nivel, Posicion } from "./tipos";
+
+// Deportes y formatos (jugadores por equipo). Debe calzar con
+// modalidad_valida() en supabase/migrations/20261215000001_mas_deportes.sql.
+export const DEPORTES: Record<Deporte, { nombre: string; formatos: { n: number; corto: string }[] }> = {
+  futbol: {
+    nombre: "Fútbol",
+    formatos: [5, 6, 7].map((n) => ({ n, corto: `F${n}` })),
+  },
+  padel: { nombre: "Pádel", formatos: [{ n: 2, corto: "Dobles" }] },
+  tenis: {
+    nombre: "Tenis",
+    formatos: [
+      { n: 1, corto: "Singles" },
+      { n: 2, corto: "Dobles" },
+    ],
+  },
+  basquetbol: {
+    nombre: "Básquetbol",
+    formatos: [3, 5].map((n) => ({ n, corto: `${n}x${n}` })),
+  },
+  voleibol: {
+    nombre: "Vóleibol",
+    formatos: [2, 4, 6].map((n) => ({ n, corto: `${n}x${n}` })),
+  },
+};
+
+// "Fútbol 7", "Pádel", "Tenis dobles", "Básquetbol 3x3".
+export function nombreModalidad(deporte: Deporte, formato: number): string {
+  const d = DEPORTES[deporte] ?? DEPORTES.futbol;
+  if (deporte === "futbol") return `${d.nombre} ${formato}`;
+  if (d.formatos.length === 1) return d.nombre;
+  const f = d.formatos.find((x) => x.n === formato);
+  return f ? `${d.nombre} ${f.corto.toLowerCase()}` : d.nombre;
+}
 
 export const POSICIONES: Record<Posicion, string> = {
   cualquiera: "Donde me pongan",
@@ -27,12 +61,21 @@ const ZONA = "America/Santiago";
 export function horaPartido(iso: string): string {
   const fecha = new Date(iso);
   const dia = (d: Date) => d.toLocaleDateString("es-CL", { timeZone: ZONA });
-  const hora = fecha.toLocaleTimeString("es-CL", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const hora = fecha.toLocaleTimeString("es-CL", {
+    timeZone: ZONA,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
   const hoy = new Date();
   const manana = new Date(hoy.getTime() + 86_400_000);
   if (dia(fecha) === dia(hoy)) return `hoy ${hora}`;
   if (dia(fecha) === dia(manana)) return `mañana ${hora}`;
-  const corto = fecha.toLocaleDateString("es-CL", { timeZone: ZONA, weekday: "short", day: "numeric" });
+  const corto = fecha.toLocaleDateString("es-CL", {
+    timeZone: ZONA,
+    weekday: "short",
+    day: "numeric",
+  });
   return `${corto} ${hora}`;
 }
 

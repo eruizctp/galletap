@@ -1,12 +1,13 @@
 import { Link } from "react-router";
-import { NIVELES, horaPartido } from "@/lib/textos";
-import type { Nivel } from "@/lib/tipos";
+import { NIVELES, horaPartido, nombreModalidad } from "@/lib/textos";
+import type { Deporte, Nivel } from "@/lib/tipos";
 import { IconoPin } from "@/componentes/Iconos";
 
 interface Props {
   id: string;
   cancha: string;
   inicio: string;
+  deporte: Deporte;
   formato: number;
   nivel: Nivel;
   faltan?: number;
@@ -21,7 +22,17 @@ function separarHora(iso: string) {
   return { dia: partes.join(" "), hora };
 }
 
-export default function TarjetaPartido({ id, cancha, inicio, formato, nivel, faltan, distanciaKm, pie }: Props) {
+export default function TarjetaPartido({
+  id,
+  cancha,
+  inicio,
+  deporte,
+  formato,
+  nivel,
+  faltan,
+  distanciaKm,
+  pie,
+}: Props) {
   const { dia, hora } = separarHora(inicio);
   return (
     <article className="tarjeta tarjeta-viva space-y-4 overflow-hidden">
@@ -45,7 +56,7 @@ export default function TarjetaPartido({ id, cancha, inicio, formato, nivel, fal
             )}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className="chip">Fútbol {formato}</span>
+            <span className="chip">{nombreModalidad(deporte, formato)}</span>
             <span className="chip">{NIVELES[nivel]}</span>
             {distanciaKm != null && (
               <span className="chip text-texto">

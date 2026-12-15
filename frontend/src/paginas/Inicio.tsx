@@ -56,11 +56,12 @@ export default function Inicio() {
             jugadores
           </span>
           <span className="aparece block" style={{ "--retraso": "280ms" } as React.CSSProperties}>
-            pa' la pichanga?
+            pa'l partido?
           </span>
         </h1>
         <p className="aparece max-w-[34ch] text-lg text-suave" style={{ "--retraso": "380ms" } as React.CSSProperties}>
-          Publica tu partido y avisamos al tiro a los jugadores cerca de la cancha. Fútbol 5, 6 y 7, el mismo día.
+          Publica tu partido y avisamos al tiro a los jugadores cerca de la cancha. Fútbol, pádel, tenis, básquetbol y
+          vóleibol, el mismo día. Gratis.
         </p>
       </section>
 

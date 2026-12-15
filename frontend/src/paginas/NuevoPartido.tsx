@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
-import { NIVELES, mensajeError } from "@/lib/textos";
+import { DEPORTES, NIVELES, mensajeError } from "@/lib/textos";
 import { buscarDireccion, obtenerUbicacion, type ResultadoDireccion } from "@/lib/ubicacion";
-import type { Nivel } from "@/lib/tipos";
+import type { Deporte, Nivel } from "@/lib/tipos";
 import { MensajeError } from "@/componentes/Aviso";
 import { despertarAvisos } from "@/lib/despertarAvisos";
 import { IconoCamiseta, IconoPin } from "@/componentes/Iconos";
@@ -58,7 +58,7 @@ function Opciones<T extends string | number>({
 }
 
 // Elegir cuántos faltan tocando camisetas.
-function ElegirCupos({ valor, onChange }: { valor: 1 | 2 | 3; onChange: (v: 1 | 2 | 3) => void }) {
+function ElegirCupos({ valor, max, onChange }: { valor: 1 | 2 | 3; max: number; onChange: (v: 1 | 2 | 3) => void }) {
   return (
     <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="Cuántos te faltan">
       {([1, 2, 3] as const).map((n) => {
@@ -69,8 +69,9 @@ function ElegirCupos({ valor, onChange }: { valor: 1 | 2 | 3; onChange: (v: 1 | 
             role="radio"
             aria-checked={valor === n}
             key={n}
+            disabled={n > max}
             onClick={() => onChange(n)}
-            className={`flex flex-col items-center gap-1 rounded-3xl border-2 py-4 transition-all duration-300 active:scale-95 ${
+            className={`flex flex-col items-center gap-1 rounded-3xl border-2 py-4 transition-all duration-300 active:scale-95 disabled:opacity-30 ${
               activo
                 ? "border-verde bg-verde/10 text-verde shadow-[0_0_30px_-12px_var(--brillo)]"
                 : "border-dashed border-borde-control text-suave"
@@ -88,6 +89,35 @@ function ElegirCupos({ valor, onChange }: { valor: 1 | 2 | 3; onChange: (v: 1 | 
   );
 }
 
+// Elegir deporte: una píldora por deporte, en dos filas si no caben.
+function ElegirDeporte({ valor, onChange }: { valor: Deporte; onChange: (v: Deporte) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Deporte">
+      {(Object.keys(DEPORTES) as Deporte[]).map((d) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={valor === d}
+          key={d}
+          onClick={() => onChange(d)}
+          className={`rounded-2xl border px-4 py-2.5 text-sm font-extrabold transition-all duration-300 active:scale-95 ${
+            valor === d
+              ? "border-verde bg-verde text-sobre-verde shadow-[0_0_20px_-6px_var(--brillo)]"
+              : "border-borde-control bg-fondo-2 text-suave hover:text-texto"
+          }`}
+        >
+          {DEPORTES[d].nombre}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// Formato que se elige al cambiar de deporte: fútbol 7 o el primero de la lista.
+function formatoInicial(d: Deporte) {
+  return d === "futbol" ? 7 : DEPORTES[d].formatos[0].n;
+}
+
 export default function NuevoPartido() {
   const navegar = useNavigate();
   const [cancha, setCancha] = useState("");
@@ -96,12 +126,26 @@ export default function NuevoPartido() {
   const [lugar, setLugar] = useState<ResultadoDireccion | null>(null);
   const [dia, setDia] = useState<"hoy" | "manana">("hoy");
   const [hora, setHora] = useState("21:00");
-  const [formato, setFormato] = useState<5 | 6 | 7>(7);
+  const [deporte, setDeporte] = useState<Deporte>("futbol");
+  const [formato, setFormato] = useState(7);
   const [nivel, setNivel] = useState<Nivel>("recreativo");
   const [cupos, setCupos] = useState<1 | 2 | 3>(1);
   const [notas, setNotas] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+
+  // No pueden faltar más jugadores de los que caben (el organizador juega).
+  const maxCupos = Math.min(3, formato * 2 - 1);
+
+  function cambiarFormato(f: number) {
+    setFormato(f);
+    setCupos((c) => Math.min(c, f * 2 - 1, 3) as 1 | 2 | 3);
+  }
+
+  function cambiarDeporte(d: Deporte) {
+    setDeporte(d);
+    cambiarFormato(formatoInicial(d));
+  }
 
   async function buscar() {
     setError(null);
@@ -144,6 +188,7 @@ export default function NuevoPartido() {
       p_lat: lugar.lat,
       p_lng: lugar.lng,
       p_inicio: inicio.toISOString(),
+      p_deporte: deporte,
       p_formato: formato,
       p_nivel: nivel,
       p_cupos: cupos,
@@ -165,8 +210,28 @@ export default function NuevoPartido() {
       </header>
 
       <div>
+        <p className="etiqueta">Deporte</p>
+        <ElegirDeporte valor={deporte} onChange={cambiarDeporte} />
+      </div>
+
+      {DEPORTES[deporte].formatos.length > 1 && (
+        <div>
+          <p className="etiqueta">Formato</p>
+          <Opciones
+            key={deporte}
+            valor={formato}
+            onChange={cambiarFormato}
+            opciones={DEPORTES[deporte].formatos.map((f) => ({
+              v: f.n,
+              t: f.corto,
+            }))}
+          />
+        </div>
+      )}
+
+      <div>
         <p className="etiqueta">¿Cuántos te faltan?</p>
-        <ElegirCupos valor={cupos} onChange={setCupos} />
+        <ElegirCupos valor={cupos} max={maxCupos} onChange={setCupos} />
       </div>
 
       <div>
@@ -262,15 +327,6 @@ export default function NuevoPartido() {
       </div>
 
       <div>
-        <p className="etiqueta">Formato</p>
-        <Opciones
-          valor={formato}
-          onChange={setFormato}
-          opciones={[5, 6, 7].map((n) => ({ v: n as 5 | 6 | 7, t: `F${n}` }))}
-        />
-      </div>
-
-      <div>
         <p className="etiqueta">Nivel</p>
         <Opciones
           valor={nivel}
@@ -291,7 +347,7 @@ export default function NuevoPartido() {
           className="campo"
           rows={2}
           maxLength={300}
-          placeholder="Ej: necesitamos arquero, se paga $3.000 en la cancha"
+          placeholder="Ej: se paga $3.000 en la cancha"
           value={notas}
           onChange={(e) => setNotas(e.target.value)}
         />
