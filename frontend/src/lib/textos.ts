@@ -25,6 +25,11 @@ export const DEPORTES: Record<Deporte, { nombre: string; formatos: { n: number; 
   },
 };
 
+// Clase del tema de color de un deporte (ver index.css; fútbol usa el verde de siempre).
+export function tema(deporte: Deporte) {
+  return `tema-${deporte}`;
+}
+
 // "Fútbol 7", "Pádel", "Tenis dobles", "Básquetbol 3x3".
 export function nombreModalidad(deporte: Deporte, formato: number): string {
   const d = DEPORTES[deporte] ?? DEPORTES.futbol;

@@ -1,7 +1,8 @@
 import { Link } from "react-router";
-import { NIVELES, horaPartido, nombreModalidad } from "@/lib/textos";
+import { NIVELES, horaPartido, nombreModalidad, tema } from "@/lib/textos";
 import type { Deporte, Nivel } from "@/lib/tipos";
 import { IconoPin } from "@/componentes/Iconos";
+import { CanchaDeporte, IconoDeporte } from "@/componentes/Deporte";
 
 interface Props {
   id: string;
@@ -35,20 +36,26 @@ export default function TarjetaPartido({
 }: Props) {
   const { dia, hora } = separarHora(inicio);
   return (
-    <article className="tarjeta tarjeta-viva space-y-4 overflow-hidden">
-      {/* Franja de color a la izquierda: verde si busca gente */}
+    <article className={`tarjeta tarjeta-viva space-y-4 overflow-hidden ${tema(deporte)}`}>
+      {/* Dibujo de la cancha del deporte, de fondo */}
+      <CanchaDeporte
+        deporte={deporte}
+        className="pointer-events-none absolute -right-6 -top-3 w-44 rotate-[-8deg] text-verde opacity-[0.13]"
+      />
+      {/* Franja de color a la izquierda: color del deporte si busca gente */}
       <span
         aria-hidden
         className={`absolute inset-y-0 left-0 w-1 ${faltan ? "bg-verde shadow-[0_0_16px_var(--brillo)]" : "bg-borde-control"}`}
       />
       <Link to={`/partido/${id}`} className="flex items-stretch gap-4">
-        <div className="flex w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-borde bg-fondo-2 py-2">
+        <div className="relative flex w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-verde/30 bg-fondo-2 py-2">
+          <IconoDeporte deporte={deporte} className="mb-0.5 h-5 w-5 text-verde" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-suave">{dia}</span>
           <span className="titulo text-3xl">{hora}</span>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="titulo truncate text-2xl">{cancha}</p>
+            <p className="titulo relative truncate text-2xl">{cancha}</p>
             {faltan != null && faltan > 0 && (
               <span className="insignia-faltan">
                 Falta{faltan > 1 ? "n" : ""} {faltan}
@@ -56,7 +63,7 @@ export default function TarjetaPartido({
             )}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className="chip">{nombreModalidad(deporte, formato)}</span>
+            <span className="chip chip-deporte">{nombreModalidad(deporte, formato)}</span>
             <span className="chip">{NIVELES[nivel]}</span>
             {distanciaKm != null && (
               <span className="chip text-texto">

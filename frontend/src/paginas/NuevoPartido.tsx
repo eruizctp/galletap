@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
-import { DEPORTES, NIVELES, mensajeError } from "@/lib/textos";
+import { DEPORTES, NIVELES, mensajeError, tema } from "@/lib/textos";
 import { buscarDireccion, obtenerUbicacion, type ResultadoDireccion } from "@/lib/ubicacion";
 import type { Deporte, Nivel } from "@/lib/tipos";
 import { MensajeError } from "@/componentes/Aviso";
 import { despertarAvisos } from "@/lib/despertarAvisos";
 import { IconoCamiseta, IconoPin } from "@/componentes/Iconos";
 import Radar from "@/componentes/Radar";
+import { CanchaDeporte, IconoDeporte } from "@/componentes/Deporte";
 
 function fechaLocal(d: Date) {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -89,26 +90,37 @@ function ElegirCupos({ valor, max, onChange }: { valor: 1 | 2 | 3; max: number; 
   );
 }
 
-// Elegir deporte: una píldora por deporte, en dos filas si no caben.
+// Elegir deporte: cada opción con su ícono y su color.
 function ElegirDeporte({ valor, onChange }: { valor: Deporte; onChange: (v: Deporte) => void }) {
   return (
-    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Deporte">
-      {(Object.keys(DEPORTES) as Deporte[]).map((d) => (
-        <button
-          type="button"
-          role="radio"
-          aria-checked={valor === d}
-          key={d}
-          onClick={() => onChange(d)}
-          className={`rounded-2xl border px-4 py-2.5 text-sm font-extrabold transition-all duration-300 active:scale-95 ${
-            valor === d
-              ? "border-verde bg-verde text-sobre-verde shadow-[0_0_20px_-6px_var(--brillo)]"
-              : "border-borde-control bg-fondo-2 text-suave hover:text-texto"
-          }`}
-        >
-          {DEPORTES[d].nombre}
-        </button>
-      ))}
+    <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Deporte">
+      {(Object.keys(DEPORTES) as Deporte[]).map((d) => {
+        const activo = valor === d;
+        return (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={activo}
+            aria-label={DEPORTES[d].nombre}
+            key={d}
+            onClick={() => onChange(d)}
+            className={`${tema(d)} flex flex-col items-center gap-1.5 rounded-2xl border py-3 transition-all duration-300 active:scale-95 ${
+              activo
+                ? "border-verde bg-verde text-sobre-verde shadow-[0_0_24px_-6px_var(--brillo)]"
+                : "border-borde-control bg-fondo-2 text-verde hover:border-verde"
+            }`}
+          >
+            <IconoDeporte
+              deporte={d}
+              className={`h-7 w-7 transition-transform duration-500 ${activo ? "scale-110" : ""}`}
+              style={{ transitionTimingFunction: "var(--ease-rebote)" }}
+            />
+            <span className={`text-[11px] font-extrabold ${activo ? "" : "text-suave"}`}>
+              {d === "basquetbol" ? "Básquet" : DEPORTES[d].nombre}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -201,10 +213,15 @@ export default function NuevoPartido() {
   }
 
   return (
-    <form onSubmit={publicar} className="space-y-7">
-      <header className="aparece">
-        <p className="sobretitulo">Nuevo partido</p>
-        <h1 className="titulo mt-1 text-5xl">
+    <form onSubmit={publicar} className={`space-y-7 ${tema(deporte)}`}>
+      <header className="aparece relative">
+        <CanchaDeporte
+          key={deporte}
+          deporte={deporte}
+          className="pointer-events-none absolute -right-2 top-6 w-36 rotate-[-8deg] text-verde opacity-[0.14]"
+        />
+        <p className="sobretitulo relative">Nuevo partido · {DEPORTES[deporte].nombre}</p>
+        <h1 className="titulo relative mt-1 text-5xl">
           Me faltan <span className="text-verde">{cupos}</span>
         </h1>
       </header>

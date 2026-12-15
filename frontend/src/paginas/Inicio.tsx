@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
 import CanchaAnimada from "@/componentes/CanchaAnimada";
 import { IconoFlecha } from "@/componentes/Iconos";
+import { IconoDeporte } from "@/componentes/Deporte";
+import { DEPORTES, tema } from "@/lib/textos";
+import type { Deporte } from "@/lib/tipos";
 
 const PASOS = [
   {
@@ -60,9 +63,19 @@ export default function Inicio() {
           </span>
         </h1>
         <p className="aparece max-w-[34ch] text-lg text-suave" style={{ "--retraso": "380ms" } as React.CSSProperties}>
-          Publica tu partido y avisamos al tiro a los jugadores cerca de la cancha. Fútbol, pádel, tenis, básquetbol y
-          vóleibol, el mismo día. Gratis.
+          Publica tu partido y avisamos al tiro a los jugadores cerca de la cancha, el mismo día. Gratis.
         </p>
+        <ul className="escalonado flex flex-wrap gap-2" aria-label="Deportes">
+          {(Object.keys(DEPORTES) as Deporte[]).map((d) => (
+            <li
+              key={d}
+              className={`${tema(d)} flex items-center gap-1.5 rounded-full border border-verde/40 bg-fondo-2 px-3 py-1.5 text-sm font-extrabold text-verde shadow-[0_0_18px_-8px_var(--brillo)]`}
+            >
+              <IconoDeporte deporte={d} className="h-4 w-4" />
+              {DEPORTES[d].nombre}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="aparece" style={{ "--retraso": "450ms" } as React.CSSProperties}>

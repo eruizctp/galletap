@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
 import { useSesion } from "@/lib/useSesion";
-import { DEPORTES, POSICIONES, estrellas, mensajeError } from "@/lib/textos";
+import { DEPORTES, POSICIONES, estrellas, mensajeError, tema } from "@/lib/textos";
 import { obtenerUbicacion } from "@/lib/ubicacion";
 import type { Deporte, Posicion } from "@/lib/tipos";
 import Avatar from "@/componentes/Avatar";
 import { Cargando, MensajeError } from "@/componentes/Aviso";
 import { IconoCheck, IconoPin } from "@/componentes/Iconos";
+import { IconoDeporte } from "@/componentes/Deporte";
 
 export default function PaginaPerfil() {
   const navegar = useNavigate();
@@ -181,13 +182,17 @@ export default function PaginaPerfil() {
                 aria-pressed={activo}
                 key={d}
                 onClick={() => alternarDeporte(d)}
-                className={`flex items-center gap-1.5 rounded-2xl border px-4 py-2.5 text-sm font-extrabold transition-all duration-300 active:scale-95 ${
+                className={`${tema(d)} flex items-center gap-1.5 rounded-2xl border px-4 py-2.5 text-sm font-extrabold transition-all duration-300 active:scale-95 ${
                   activo
                     ? "border-verde bg-verde text-sobre-verde shadow-[0_0_20px_-6px_var(--brillo)]"
                     : "border-borde-control bg-fondo-2 text-suave hover:text-texto"
                 }`}
               >
-                {activo && <IconoCheck className="h-4 w-4" />}
+                {activo ? (
+                  <IconoCheck className="h-4 w-4" />
+                ) : (
+                  <IconoDeporte deporte={d} className="h-4 w-4 text-verde" />
+                )}
                 {DEPORTES[d].nombre}
               </button>
             );

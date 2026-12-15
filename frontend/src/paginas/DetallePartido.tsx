@@ -11,6 +11,7 @@ import {
   horaPartido,
   mensajeError,
   nombreModalidad,
+  tema,
 } from "@/lib/textos";
 import { obtenerUbicacion } from "@/lib/ubicacion";
 import { despertarAvisos } from "@/lib/despertarAvisos";
@@ -21,6 +22,7 @@ import { Cargando, Confeti, MensajeError } from "@/componentes/Aviso";
 import Cupos from "@/componentes/Cupos";
 import Radar from "@/componentes/Radar";
 import { IconoCompartir, IconoPin } from "@/componentes/Iconos";
+import { CanchaDeporte, IconoDeporte } from "@/componentes/Deporte";
 
 type PartidoConOrganizador = Partido & {
   organizador: Perfil;
@@ -110,11 +112,27 @@ export default function DetallePartido() {
   const puedeCalificar = participo && yaEmpezo && ahora - new Date(partido.inicio).getTime() < 3 * 86_400_000;
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${tema(partido.deporte)}`}>
+      {/* Portada del partido: la cancha del deporte en su color */}
+      <div className="aparece relative -mx-1 overflow-hidden rounded-3xl border border-verde/30 bg-fondo-2 px-5 py-6 shadow-[0_20px_60px_-30px_var(--brillo)]">
+        <CanchaDeporte
+          deporte={partido.deporte}
+          className="pointer-events-none absolute inset-x-3 top-1/2 w-[calc(100%-1.5rem)] -translate-y-1/2 text-verde opacity-[0.18]"
+        />
+        <div className="relative flex items-center gap-3">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-verde text-sobre-verde shadow-[0_0_30px_-6px_var(--brillo)]">
+            <IconoDeporte deporte={partido.deporte} className="h-8 w-8" />
+          </span>
+          <div>
+            <p className="titulo text-3xl text-verde">{nombreModalidad(partido.deporte, partido.formato)}</p>
+            <p className="text-sm font-semibold text-texto">
+              {horaPartido(partido.inicio)} · {NIVELES[partido.nivel]}
+            </p>
+          </div>
+        </div>
+      </div>
+
       <header className="aparece">
-        <p className="sobretitulo">
-          {horaPartido(partido.inicio)} · {nombreModalidad(partido.deporte, partido.formato)} · {NIVELES[partido.nivel]}
-        </p>
         <h1 className="titulo mt-2 text-5xl">{partido.cancha}</h1>
         {partido.direccion && (
           <a
