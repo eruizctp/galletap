@@ -22,7 +22,7 @@ supabase/
 
 - Cuando Eduardo pide algo, Claude lo hace completo sin preguntar en cada paso: rama, código, migración, pruebas, PR y vista previa.
 - Eduardo revisa **maquetas**: con cada cambio de pantallas, Claude le muestra capturas de las pantallas nuevas o cambiadas (celular, 390 px) y él aprueba o pide ajustes.
-- Unir el PR a `main` (producción) solo con el "dale" de Eduardo.
+- Cuando Eduardo aprueba las maquetas, ese es el visto bueno para unir el PR a `main` (producción). Sin aprobación no se une.
 
 ## Ambientes y ramas
 
