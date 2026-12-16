@@ -1,4 +1,5 @@
 import { supabase } from "./supabase/navegador";
+import { urlApi } from "./plataforma";
 
 // Pide al servidor enviar avisos ahora (sin esperar el cron). No bloquea.
 export async function despertarAvisos() {
@@ -6,5 +7,5 @@ export async function despertarAvisos() {
     data: { session },
   } = await supabase().auth.getSession();
   if (!session) return;
-  fetch("/api/avisos", { method: "POST", headers: { authorization: `Bearer ${session.access_token}` } }).catch(() => {});
+  fetch(urlApi("/api/avisos"), { method: "POST", headers: { authorization: `Bearer ${session.access_token}` } }).catch(() => {});
 }

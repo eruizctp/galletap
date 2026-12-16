@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 
 archivos=(-f supabase/tests/stub_supabase.sql)
 for m in supabase/migrations/*.sql; do archivos+=(-f "$m"); done
-archivos+=(-f supabase/tests/flujo.sql -f supabase/tests/avisos.sql -f supabase/tests/deportes.sql)
+archivos+=(-f supabase/tests/flujo.sql -f supabase/tests/avisos.sql -f supabase/tests/deportes.sql -f supabase/tests/tiendas.sql)
 
 salida=$(psql -v ON_ERROR_STOP=1 -q "${archivos[@]}")
 echo "$salida"
@@ -37,4 +37,22 @@ revisar "perfil_sin_deportes +\| rechazado"
 revisar "perfil_deporte_raro +\| rechazado"
 revisar "foto +\| guardada"
 revisar "foto_mala +\| rechazado"
+revisar "antes +\| ve con aviso$"
+revisar "bloqueo_jugador +\| no ve sin aviso$"
+revisar "mis_bloqueados +\| Organizador$"
+revisar "postular_bloqueado +\| rechazado"
+revisar "desbloqueo +\| ve con aviso$"
+revisar "postulacion_tras_bloqueo +\| rechazado"
+revisar "bloqueo_organizador +\| no ve sin aviso$"
+revisar "reporte +\| ofensivo Insultos en el chat bloq=true$"
+revisar "reporte_propio +\| rechazado"
+revisar "reporte_motivo +\| rechazado"
+revisar "leer_reportes +\| 0$"
+revisar "leer_bloqueos_ajenos +\| 0$"
+revisar "antes_de_borrar +\| completo"
+revisar "borrada +\| 0 usuario 0 perfil 0 post 0 bloq 1 reporte_anonimo$"
+revisar "cupo_liberado +\| abierto"
+revisar "borrar_sin_sesion +\| rechazado"
+revisar "token_apns +\| apns"
+revisar "web_sin_llaves +\| rechazado"
 echo "Todas las pruebas de la base pasaron ✓"

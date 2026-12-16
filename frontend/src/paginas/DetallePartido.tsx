@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
 import { useSesion } from "@/lib/useSesion";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/lib/textos";
 import { obtenerUbicacion } from "@/lib/ubicacion";
 import { despertarAvisos } from "@/lib/despertarAvisos";
+import { compartir as compartirSistema, enlacePublico, vibrar } from "@/lib/plataforma";
 import type { Contacto, Partido, Perfil, Postulacion } from "@/lib/tipos";
 import Avatar from "@/componentes/Avatar";
 import Estrellas from "@/componentes/Estrellas";
@@ -24,6 +25,7 @@ import Cupos from "@/componentes/Cupos";
 import Radar from "@/componentes/Radar";
 import { IconoCompartir, IconoPin } from "@/componentes/Iconos";
 import { IconoDeporte } from "@/componentes/Deporte";
+import OpcionesPersona from "@/componentes/OpcionesPersona";
 
 type PartidoConOrganizador = Partido & {
   organizador: Perfil;
@@ -38,6 +40,7 @@ function radioActual(creado: string, ahora: number) {
 
 export default function DetallePartido() {
   const { id } = useParams() as { id: string };
+  const navegar = useNavigate();
   const { cargando, uid } = useSesion();
   const [partido, setPartido] = useState<PartidoConOrganizador | null>(null);
   const [postulaciones, setPostulaciones] = useState<PostulacionConJugador[]>([]);
@@ -80,7 +83,10 @@ export default function DetallePartido() {
     setError(null);
     const { error } = await supabase().rpc(fn, args);
     if (error) setError(mensajeError(error));
-    else despertarAvisos();
+    else {
+      vibrar("exito");
+      despertarAvisos();
+    }
     await cargar();
   }
 
@@ -95,9 +101,7 @@ export default function DetallePartido() {
 
   async function compartir() {
     const texto = `Nos falta${partido!.cupos > 1 ? "n" : ""} ${partido!.cupos} para ${nombreModalidad(partido!.deporte, partido!.formato).toLowerCase()} ${horaPartido(partido!.inicio)} en ${partido!.cancha}. Apúntate en Galletapp:`;
-    const url = window.location.href;
-    if (navigator.share) await navigator.share({ text: texto, url }).catch(() => {});
-    else window.open(`https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}`);
+    await compartirSistema(texto, enlacePublico(`/partido/${id}`));
   }
 
   if (noExiste) return <p className="titulo py-16 text-center text-3xl text-suave">Este partido no existe</p>;
@@ -157,10 +161,18 @@ export default function DetallePartido() {
 
       <div className="tarjeta aparece flex items-center gap-3" style={{ "--retraso": "80ms" } as React.CSSProperties}>
         <Avatar nombre={partido.organizador.nombre} foto={partido.organizador.foto_url} />
-        <div>
+        <div className="flex-1">
           <p className="font-semibold">{partido.organizador.nombre}</p>
           <p className="text-sm text-suave">Organiza · {estrellas(partido.organizador.calificacion_promedio)}</p>
         </div>
+        {!soyOrganizador && (
+          <OpcionesPersona
+            usuario={partido.organizador_id}
+            nombre={partido.organizador.nombre}
+            partido={id}
+            onListo={() => navegar("/partidos", { replace: true })}
+          />
+        )}
       </div>
 
       <div
@@ -236,7 +248,10 @@ export default function DetallePartido() {
             )}
             {pendientes.map((p) => (
               <div key={p.id} className="tarjeta aparece space-y-3 border-caramelo/40">
-                <FilaJugador futbol={partido.deporte === "futbol"} jugador={p.jugador} />
+                <div className="flex items-center justify-between gap-2">
+                  <FilaJugador futbol={partido.deporte === "futbol"} jugador={p.jugador} />
+                  <OpcionesPersona usuario={p.jugador_id} nombre={p.jugador.nombre} partido={id} onListo={cargar} />
+                </div>
                 <div className="flex gap-2">
                   <button
                     className="btn-chico flex-1 bg-verde text-sobre-verde"
@@ -297,6 +312,9 @@ export default function DetallePartido() {
                       >
                         WhatsApp
                       </a>
+                    )}
+                    {c.rol !== "organizador" && (
+                      <OpcionesPersona usuario={c.jugador_id} nombre={c.nombre} partido={id} onListo={cargar} />
                     )}
                   </div>
                   {soyOrganizador && yaEmpezo && post && (

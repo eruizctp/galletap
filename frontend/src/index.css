@@ -447,3 +447,31 @@ input[type="range"] {
   --verde-oscuro: #a87ef0;
   --brillo: rgb(201 162 255 / 0.35);
 }
+
+/* Hoja inferior (reportar, bloquear, borrar cuenta). */
+.hoja-sube {
+  animation: hoja-sube var(--dur-media) var(--ease-salida) both;
+}
+@keyframes hoja-sube {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Textos largos: privacidad, términos. */
+.documento h2 {
+  @apply mt-8 text-lg font-extrabold text-texto;
+}
+.documento p,
+.documento li {
+  @apply text-suave;
+}
+.documento ul {
+  @apply list-disc space-y-1.5 pl-5;
+}
+.documento strong {
+  @apply text-texto;
+}
+.documento a {
+  @apply font-semibold text-verde underline-offset-4 hover:underline;
+}

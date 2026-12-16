@@ -68,6 +68,35 @@ Pruebas de la base (necesita un Postgres 16 local vacío y las variables `PG*`):
 ./supabase/tests/correr.sh
 ```
 
+## Apps para iPhone y Android (Capacitor)
+
+La misma app React va dentro de una app nativa (`frontend/ios`, `frontend/android`), con ubicación, vibración, hoja de compartir y avisos nativos. La web en Vercel sigue igual.
+
+```bash
+cd frontend
+npm run build && npx cap sync      # copia dist/ a los proyectos nativos (Capacitor pide Node 24+)
+npx cap open ios                   # abre Xcode (Mac)
+npx cap open android               # abre Android Studio
+```
+
+- Íconos y pantalla de carga: `frontend/assets/` → `npx @capacitor/assets generate`.
+- El workflow **Apps** compila Android (deja un APK de prueba descargable) y iPhone (simulador) en cada PR que toque lo nativo.
+- Identificador: `cl.galletapp.app`.
+
+### Avisos nativos (cuando existan las cuentas)
+
+1. **iPhone (APNs):** en Apple Developer crear una llave de APNs (.p8). En Vercel: `APNS_KEY_P8` (contenido de la llave), `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_BUNDLE_ID=cl.galletapp.app` (y `APNS_SANDBOX=1` para builds de Xcode). En Xcode: Signing & Capabilities → + Push Notifications.
+2. **Android (FCM):** crear proyecto en Firebase, agregar la app Android `cl.galletapp.app`, bajar `google-services.json` a `frontend/android/app/`. En Vercel: `FIREBASE_SERVICE_ACCOUNT` (JSON de una cuenta de servicio con permiso de Firebase Messaging).
+3. Compilar la app con `VITE_PUSH_NATIVO=1`. Sin eso la app no pide permiso de avisos (Android se cae si falta `google-services.json`).
+
+### Enlaces que abren la app
+
+Android ya declara `https://galletapp.vercel.app/partido/…`. Falta publicar `/.well-known/assetlinks.json` (huella SHA-256 de la firma de Play) y `/.well-known/apple-app-site-association` (Team ID) cuando existan las cuentas, y activar Associated Domains en Xcode.
+
+### Requisitos de las tiendas ya cubiertos
+
+Borrar cuenta (Perfil → Borrar mi cuenta, y `/borrar-cuenta` para Google), reportar y bloquear personas (botón ⋯), política de privacidad (`/privacidad`) y términos (`/terminos`). Los reportes llegan a la tabla `reportes` (panel de Supabase) y hay que revisarlos dentro de 24 h.
+
 ## Fuera de esta versión
 
 Buscar equipo rival y pagos dentro de la app quedan para una segunda etapa.

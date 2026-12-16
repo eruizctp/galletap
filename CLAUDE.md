@@ -12,6 +12,8 @@ frontend/            React + Vite + TypeScript + Tailwind, publicado en Vercel
   src/lib/           cliente Supabase, tipos, textos, ubicación
   api/avisos.ts      función de Vercel que envía los avisos web push
   vercel.json        rutas y cabeceras de seguridad (CSP)
+  ios/ android/      apps nativas (Capacitor) para App Store y Google Play
+  capacitor.config.ts
 supabase/
   migrations/        cambios de base versionados (Supabase CLI), en orden de fecha
   tests/             pruebas de reglas sobre Postgres (correr.sh)
@@ -64,8 +66,16 @@ supabase/
 - No pueden faltar más jugadores de los que caben: cupos < 2 × formato (tenis singles: 1).
 - Cada perfil elige sus deportes (`perfiles.deportes`) y solo ve y recibe avisos de partidos de esos deportes. La posición solo se pide para fútbol.
 
+## Apps en tiendas (decidido con Eduardo, 2026-12-16)
+
+- Galletapp va a App Store y Google Play con **Capacitor** (misma app React). Cuentas de desarrollador a nombre de la empresa (D-U-N-S).
+- Lo que depende de la plataforma va en `lib/plataforma.ts` (`esNativo`, `urlApi`, `compartir`, `vibrar`); en la app las llamadas a `/api` usan la URL pública.
+- Requisitos de tienda que no se pueden quitar: borrar cuenta (`eliminar_cuenta`), reportar y bloquear (`reportar`, `bloquear`; con bloqueo no se ven partidos ni avisos en ningún sentido), privacidad y términos.
+- Tras cambiar el frontend para la app: `npm run build && npx cap sync`.
+
 ## Trampas conocidas
 
 - Supabase no manda SMS reales sin un proveedor (Twilio, Vonage, MessageBird). Para probar, usar los números de prueba (`auth.sms.test_otp` en config.toml y en el panel).
-- En iPhone los avisos web push solo funcionan si la app se agregó a la pantalla de inicio.
+- En iPhone los avisos web push solo funcionan si la app se agregó a la pantalla de inicio (en la app instalada se usan avisos nativos).
+- Capacitor CLI pide Node 24+. Supabase no deja borrar archivos de Storage desde SQL: la app los borra antes de `eliminar_cuenta`.
 - El cron de avisos (`pg_cron` + `pg_net` llamando a `/api/avisos`) se configura una vez por proyecto Supabase; ver README.

@@ -146,6 +146,17 @@ export default function Ingresar() {
               {enviando ? "Enviando…" : "Enviar código"}
               {!enviando && <IconoFlecha className="h-5 w-5" />}
             </button>
+            <p className="text-center text-xs text-suave">
+              Al continuar aceptas los{" "}
+              <Link to="/terminos" className="underline">
+                términos
+              </Link>{" "}
+              y la{" "}
+              <Link to="/privacidad" className="underline">
+                privacidad
+              </Link>
+              .
+            </p>
           </form>
         ) : (
           <form key="codigo" onSubmit={verificar} className="escalonado space-y-6">
