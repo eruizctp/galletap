@@ -157,3 +157,30 @@ export function IconoCamara({ className, style }: Props) {
     </svg>
   );
 }
+
+export function IconoPuntos({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <circle cx="5" cy="12" r="1.2" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+      <circle cx="19" cy="12" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconoBandera({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+    </svg>
+  );
+}
+
+export function IconoBloqueo({ className, style }: Props) {
+  return (
+    <svg {...base} className={className} style={style}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M6 6l12 12" />
+    </svg>
+  );
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase/navegador";
 import { useSesion } from "@/lib/useSesion";
 import { DEPORTES, POSICIONES, estrellas, mensajeError, tema } from "@/lib/textos";
@@ -9,6 +9,7 @@ import Avatar from "@/componentes/Avatar";
 import { Cargando, MensajeError } from "@/componentes/Aviso";
 import { IconoCheck, IconoPin } from "@/componentes/Iconos";
 import { IconoDeporte } from "@/componentes/Deporte";
+import MiCuenta from "@/componentes/MiCuenta";
 
 export default function PaginaPerfil() {
   const navegar = useNavigate();
@@ -98,14 +99,9 @@ export default function PaginaPerfil() {
     else setGuardado(true);
   }
 
-  async function salir() {
-    await supabase().auth.signOut();
-    navegar("/", { replace: true });
-  }
-
   const bloqueado = perfil?.bloqueado_hasta && new Date(perfil.bloqueado_hasta) > new Date();
 
-  return (
+  const formulario = (
     <form onSubmit={guardar} className="space-y-7">
       <header className="aparece">
         <p className="sobretitulo">{perfil ? "Tu ficha" : "Último paso"}</p>
@@ -262,11 +258,27 @@ export default function PaginaPerfil() {
       <button className="btn" disabled={guardando}>
         {guardando ? "Guardando…" : perfil ? "Guardar" : "Listo, quiero jugar"}
       </button>
-      {perfil && (
-        <button type="button" className="btn-sec" onClick={salir}>
-          Cerrar sesión
-        </button>
-      )}
     </form>
+  );
+
+  return (
+    <div className="space-y-7">
+      {formulario}
+      {perfil ? (
+        <MiCuenta uid={uid} />
+      ) : (
+        <p className="text-xs text-suave">
+          Al crear tu ficha aceptas los{" "}
+          <Link to="/terminos" className="underline">
+            términos de uso
+          </Link>{" "}
+          y la{" "}
+          <Link to="/privacidad" className="underline">
+            política de privacidad
+          </Link>
+          .
+        </p>
+      )}
+    </div>
   );
 }

@@ -1,10 +1,21 @@
+import { Geolocation } from "@capacitor/geolocation";
+import { esNativo } from "./plataforma";
+
 export interface Punto {
   lat: number;
   lng: number;
 }
 
 // Pide la ubicación del celular. Rechaza si el usuario no da permiso.
-export function obtenerUbicacion(): Promise<Punto> {
+export async function obtenerUbicacion(): Promise<Punto> {
+  if (esNativo) {
+    try {
+      const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 });
+      return { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    } catch {
+      throw new Error("No pudimos obtener tu ubicación. Revisa en Ajustes que Galletapp tenga permiso.");
+    }
+  }
   return new Promise((resolve, reject) => {
     if (!("geolocation" in navigator)) {
       reject(new Error("Tu navegador no permite obtener la ubicación"));

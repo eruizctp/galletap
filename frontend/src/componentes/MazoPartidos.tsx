@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { NIVELES, estrellas, fotoPartido, horaPartido, nombreModalidad, tema } from "@/lib/textos";
 import type { PartidoCercano } from "@/lib/tipos";
+import { vibrar } from "@/lib/plataforma";
 import { IconoDeporte } from "@/componentes/Deporte";
 import { IconoCheck, IconoPin, IconoX } from "@/componentes/Iconos";
 
@@ -26,6 +27,7 @@ export default function MazoPartidos({ partidos, ocupado, onApuntarme, onPasar }
 
   function decidir(lado: "der" | "izq") {
     if (!arriba || saliendo || ocupado) return;
+    vibrar(lado === "der" ? "exito" : "toque");
     setSaliendo(lado);
     // Espera a que la carta salga volando antes de avisar.
     setTimeout(() => {

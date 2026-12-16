@@ -10,7 +10,7 @@ const ITEMS = [
 // Barra flotante con una píldora que se desliza hasta la pestaña activa.
 export default function Navegacion() {
   const ruta = useLocation().pathname;
-  if (ruta === "/" || ruta === "/ingresar") return null;
+  if (["/", "/ingresar", "/privacidad", "/terminos", "/borrar-cuenta"].includes(ruta)) return null;
   const activo = ITEMS.findIndex((i) => ruta.startsWith(i.href));
 
   return (
