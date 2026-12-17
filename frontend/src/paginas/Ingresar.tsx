@@ -407,6 +407,20 @@ export default function Ingresar() {
             lo ven los jugadores confirmados de tus partidos.
           </p>
         )}
+
+        {modo !== "olvide" && (
+          <p className="text-center text-xs text-suave">
+            Al continuar aceptas los{" "}
+            <Link to="/terminos" className="underline">
+              términos
+            </Link>{" "}
+            y la{" "}
+            <Link to="/privacidad" className="underline">
+              privacidad
+            </Link>
+            .
+          </p>
+        )}
       </div>
     </div>
   );

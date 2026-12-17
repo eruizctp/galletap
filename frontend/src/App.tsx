@@ -8,6 +8,10 @@ import Jugar from "@/paginas/Jugar";
 import Organizar from "@/paginas/Organizar";
 import NuevoPartido from "@/paginas/NuevoPartido";
 import DetallePartido from "@/paginas/DetallePartido";
+import Privacidad from "@/paginas/Privacidad";
+import Terminos from "@/paginas/Terminos";
+import BorrarCuenta from "@/paginas/BorrarCuenta";
+import Metricas from "@/paginas/Metricas";
 
 // La clave por ruta hace que cada pantalla entre con su animación.
 function Pantallas() {
@@ -17,8 +21,12 @@ function Pantallas() {
       <Routes location={ubicacion}>
         <Route path="/" element={<Inicio />} />
         <Route path="/ingresar" element={<Ingresar />} />
+        <Route path="/privacidad" element={<Privacidad />} />
+        <Route path="/terminos" element={<Terminos />} />
+        <Route path="/borrar-cuenta" element={<BorrarCuenta />} />
         <Route element={<RequiereSesion />}>
           <Route path="/perfil" element={<Perfil />} />
+          <Route path="/metricas" element={<Metricas />} />
           <Route path="/partidos" element={<Jugar />} />
           <Route path="/organizar" element={<Organizar />} />
           <Route path="/organizar/nuevo" element={<NuevoPartido />} />

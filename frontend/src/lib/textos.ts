@@ -52,6 +52,19 @@ export const POSICIONES: Record<Posicion, string> = {
   delantero: "Delantero",
 };
 
+export const MOTIVOS_REPORTE: Record<string, string> = {
+  ofensivo: "Insultos, acoso o mala conducta",
+  foto: "Foto o nombre inapropiado",
+  falso: "Perfil falso o spam",
+  peligro: "Me sentí en peligro",
+  otro: "Otra cosa",
+};
+
+// Datos legales y de contacto (privacidad, términos, borrar cuenta).
+// TODO(Eduardo): confirmar razón social y correo antes de enviar a las tiendas.
+export const RESPONSABLE = "Galletapp";
+export const CORREO_CONTACTO = "contacto@galletapp.cl";
+
 export const NIVELES: Record<Nivel, string> = {
   recreativo: "Recreativo",
   intermedio: "Intermedio",

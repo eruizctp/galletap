@@ -56,6 +56,17 @@ Reglas para quien programe: ver [CLAUDE.md](CLAUDE.md).
    $$);
    ```
 
+## Métricas del piloto y reportes
+
+La pantalla `/metricas` muestra el criterio de éxito del MVP (partidos completados, organizadores que vuelven, minutos para llenar un cupo, faltas y nota) y los reportes abiertos, que hay que revisar dentro de 24 h. Solo la ven los administradores. Para sumar uno, después de que esa persona entre a la app, corre una vez en el editor SQL de Supabase (es un dato, no un cambio de estructura):
+
+```sql
+insert into public.administradores (usuario_id)
+select id from auth.users where email = 'correo@de-la-persona.cl';
+```
+
+En Perfil le aparece el botón "Métricas del piloto".
+
 ## Desarrollo local
 
 ```sh
