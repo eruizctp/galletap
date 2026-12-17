@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 
 archivos=(-f supabase/tests/stub_supabase.sql)
 for m in supabase/migrations/*.sql; do archivos+=(-f "$m"); done
-archivos+=(-f supabase/tests/flujo.sql -f supabase/tests/avisos.sql -f supabase/tests/google.sql -f supabase/tests/deportes.sql -f supabase/tests/tiendas.sql -f supabase/tests/metricas.sql)
+archivos+=(-f supabase/tests/flujo.sql -f supabase/tests/avisos.sql -f supabase/tests/google.sql -f supabase/tests/deportes.sql -f supabase/tests/tiendas.sql -f supabase/tests/metricas.sql -f supabase/tests/fotos.sql)
 
 salida=$(psql -v ON_ERROR_STOP=1 -q "${archivos[@]}" 2>&1)
 echo "$salida"
@@ -70,4 +70,5 @@ revisar "metricas +\| pub=5 med=4 comp=1 canc=1 orgs=3 medibles=2 vuelven=1 min=
 revisar "metricas_desde +\| 2$"
 revisar "reportes_abiertos +\| [1-9]"
 revisar "tras_revisar +\| 0$"
+revisar "fotos_veo_propias 1$"
 echo "Todas las pruebas de la base pasaron ✓"
