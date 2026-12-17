@@ -64,6 +64,11 @@ supabase/
 - No pueden faltar más jugadores de los que caben: cupos < 2 × formato (tenis singles: 1).
 - Cada perfil elige sus deportes (`perfiles.deportes`) y solo ve y recibe avisos de partidos de esos deportes. La posición solo se pide para fútbol.
 
+## Confianza y métricas (decidido con Eduardo, 2026-12-17: primero web, tiendas después)
+
+- Reportar y bloquear (`reportar`, `bloquear`; con bloqueo no se ven partidos ni avisos en ningún sentido), borrar cuenta (`eliminar_cuenta`), `/privacidad`, `/terminos` y `/borrar-cuenta`.
+- `/metricas` (solo `administradores`): `metricas_piloto()` mide el criterio del MVP; un partido está "completado" si llenó sus cupos antes de su hora (`partidos.completo_en`). `reportes_abiertos()` y `marcar_reporte_revisado()` para revisar reportes en menos de 24 h.
+
 ## Trampas conocidas
 
 - El login es con correo + contraseña o con Google (Supabase Auth, mínimo 8 caracteres). El correo gratis de Supabase solo llega a miembros del equipo: para confirmar cuentas o recuperar claves de usuarios reales hace falta un SMTP propio (Resend u otro). Google no entrega celular: cada jugador lo escribe en su perfil y se guarda en `celulares` (solo la ve su dueño). Sin celular no se puede publicar ni postular.
