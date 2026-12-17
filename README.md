@@ -35,10 +35,11 @@ Reglas para quien programe: ver [CLAUDE.md](CLAUDE.md).
 
 1. **Supabase:** crea un proyecto `galletapp` en región São Paulo.
    **Login con Google:** en Google Cloud Console → APIs y servicios crea la pantalla de consentimiento (externa) y un
-   *ID de cliente OAuth* tipo "Aplicación web" con origen `https://galletapp.vercel.app` y URI de redirección
+   *ID de cliente OAuth* tipo "Aplicación web" con orígenes `https://www.galletapp.cl`, `https://galletapp.cl` y `https://galletapp.vercel.app` y URI de redirección
    `https://<ref>.supabase.co/auth/v1/callback`. Pega el Client ID y el Secret en Supabase → Authentication →
-   Sign In / Providers → Google. En Authentication → URL Configuration agrega como Redirect URLs
-   `https://galletapp.vercel.app/ingresar` y `https://galletapp-*-eruiz-6997s-projects.vercel.app/**` (vistas previas).
+   Sign In / Providers → Google. En Authentication → URL Configuration deja Site URL `https://www.galletapp.cl` y agrega como
+   Redirect URLs `https://www.galletapp.cl/**`, `https://galletapp.cl/**`, `https://galletapp.vercel.app/**` y
+   `https://galletapp-*-lrencoret-1882s-projects.vercel.app/**` (vistas previas).
 2. **GitHub:** en Settings → Secrets and variables → Actions agrega `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` y `SUPABASE_ACCESS_TOKEN`.
    Luego en Actions → Migraciones → Run workflow para crear las tablas.
 3. **Reglas de rama:** en Settings → Rules, protege `main`: exigir PR y los checks `frontend` y `base-de-datos`.

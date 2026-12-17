@@ -27,6 +27,7 @@ supabase/
 ## Ambientes y ramas
 
 - Por ahora hay **un solo ambiente**: `main` → proyecto Supabase "galletapp" y Vercel. La app aún no está abierta al público.
+- Dominio: **https://www.galletapp.cl** (`galletapp.cl` redirige a www; `galletapp.vercel.app` sigue funcionando). Vercel y Supabase están en el equipo/organización "Impulse AI" (Vercel `lrencoret-1882s-projects`).
 - Flujo: rama de trabajo → PR a `main` (Vercel deja una vista previa por PR) → unir.
 - Nunca se trabaja directo en `main`.
 - Un ambiente `staging` separado (otro proyecto Supabase) se suma en el lanzamiento al público (go to market), decidido con Eduardo el 2026-10-30.
@@ -72,6 +73,6 @@ supabase/
 ## Trampas conocidas
 
 - El login es con correo + contraseña o con Google (Supabase Auth, mínimo 8 caracteres). El correo gratis de Supabase solo llega a miembros del equipo: para confirmar cuentas o recuperar claves de usuarios reales hace falta un SMTP propio (Resend u otro). Google no entrega celular: cada jugador lo escribe en su perfil y se guarda en `celulares` (solo la ve su dueño). Sin celular no se puede publicar ni postular.
-- Una vista previa de Vercel solo puede volver de Google si su dirección está en las Redirect URLs de Supabase (comodín `galletapp-*-eruiz-6997s-projects.vercel.app/**`).
+- Una vista previa de Vercel solo puede volver de Google si su dirección está en las Redirect URLs de Supabase (comodín `galletapp-*-lrencoret-1882s-projects.vercel.app/**`).
 - En iPhone los avisos web push solo funcionan si la app se agregó a la pantalla de inicio.
 - El cron de avisos (`pg_cron` + `pg_net` llamando a `/api/avisos`) se configura una vez por proyecto Supabase; ver README.
