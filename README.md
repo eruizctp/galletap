@@ -45,6 +45,8 @@ Reglas para quien programe: ver [CLAUDE.md](CLAUDE.md).
 3. **Reglas de rama:** en Settings → Rules, protege `main`: exigir PR y los checks `frontend` y `base-de-datos`.
 4. **Vercel:** importa el repo con *Root Directory* `frontend`. Production Branch: `main`.
    Variables (de `frontend/.env.example`) para *Production* y *Preview*.
+   Las claves de Supabase son las nuevas de Settings → API Keys: `VITE_SUPABASE_PUBLISHABLE_KEY` (sb_publishable_…)
+   y `SUPABASE_SECRET_KEY` (sb_secret_…). Las antiguas `VITE_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (JWT) ya no se usan.
    Claves de avisos: `npx web-push generate-vapid-keys`.
 5. **Avisos periódicos:** en el proyecto Supabase activa `pg_cron` y `pg_net` y ejecuta:
 

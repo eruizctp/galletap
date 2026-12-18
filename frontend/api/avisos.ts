@@ -14,13 +14,14 @@ export async function GET(req: Request) {
 }
 
 async function enviar(req: Request) {
-  const { VITE_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, VAPID_PRIVATE_KEY, VITE_VAPID_PUBLIC_KEY, CRON_SECRET } =
-    process.env;
-  if (!VITE_SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !VAPID_PRIVATE_KEY || !VITE_VAPID_PUBLIC_KEY) {
+  const { VITE_SUPABASE_URL, VAPID_PRIVATE_KEY, VITE_VAPID_PUBLIC_KEY, CRON_SECRET } = process.env;
+  // Clave secret (sb_secret_…). La service_role antigua queda solo como respaldo mientras se retira.
+  const claveSecreta = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!VITE_SUPABASE_URL || !claveSecreta || !VAPID_PRIVATE_KEY || !VITE_VAPID_PUBLIC_KEY) {
     return Response.json({ error: "Faltan variables de entorno" }, { status: 500 });
   }
 
-  const admin = createClient(VITE_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const admin = createClient(VITE_SUPABASE_URL, claveSecreta, { auth: { persistSession: false } });
 
   // Acepta el secreto del cron o un usuario con sesión válida.
   const token = req.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
