@@ -61,9 +61,12 @@ export const MOTIVOS_REPORTE: Record<string, string> = {
 };
 
 // Datos legales y de contacto (privacidad, términos, borrar cuenta).
-// TODO(Eduardo): confirmar razón social y correo antes de enviar a las tiendas.
-export const RESPONSABLE = "Galletapp";
-export const CORREO_CONTACTO = "contacto@galletapp.cl";
+// Razón social, RUT, domicilio y correo confirmados por Eduardo (2026-12-18).
+// TODO(Eduardo): confirmar la edad mínima (18).
+export const RESPONSABLE = "Impulse AI SpA";
+export const RUT_RESPONSABLE = "78.479.762-7";
+export const DOMICILIO_RESPONSABLE = "Av. Padre Hurtado 1301, depto. 141, Las Condes, Santiago";
+export const CORREO_CONTACTO = "eduardo@galletapp.cl";
 
 export const NIVELES: Record<Nivel, string> = {
   recreativo: "Recreativo",
