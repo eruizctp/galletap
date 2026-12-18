@@ -1,13 +1,13 @@
 import Documento from "@/componentes/Documento";
-import { CORREO_CONTACTO, RESPONSABLE } from "@/lib/textos";
+import { CORREO_CONTACTO, DOMICILIO_RESPONSABLE, RESPONSABLE, RUT_RESPONSABLE } from "@/lib/textos";
 
 export default function Privacidad() {
   return (
-    <Documento sobretitulo="Galletapp" titulo="Privacidad" actualizado="17 de diciembre de 2026">
+    <Documento sobretitulo="Galletapp" titulo="Privacidad" actualizado="18 de diciembre de 2026">
       <p>
         Galletapp sirve para completar partidos a los que les faltan jugadores. Para eso necesitamos algunos datos
         tuyos. Aquí te contamos cuáles, para qué y con quién se comparten. Responsable: <strong>{RESPONSABLE}</strong>,
-        contacto <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a>.
+        RUT {RUT_RESPONSABLE}, con domicilio en {DOMICILIO_RESPONSABLE}. Contacto <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a>.
       </p>
 
       <h2>Qué datos usamos</h2>

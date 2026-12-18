@@ -1,12 +1,13 @@
 import Documento from "@/componentes/Documento";
-import { CORREO_CONTACTO, RESPONSABLE } from "@/lib/textos";
+import { CORREO_CONTACTO, DOMICILIO_RESPONSABLE, RESPONSABLE, RUT_RESPONSABLE } from "@/lib/textos";
 
 export default function Terminos() {
   return (
-    <Documento sobretitulo="Galletapp" titulo="Términos de uso" actualizado="17 de diciembre de 2026">
+    <Documento sobretitulo="Galletapp" titulo="Términos de uso" actualizado="18 de diciembre de 2026">
       <p>
         Al usar Galletapp aceptas estas reglas. Las ponemos para que los partidos se armen y se jueguen en buena onda.
-        Galletapp es de <strong>{RESPONSABLE}</strong>.
+        Galletapp es de <strong>{RESPONSABLE}</strong>, RUT {RUT_RESPONSABLE}, con domicilio en{" "}
+        {DOMICILIO_RESPONSABLE}.
       </p>
 
       <h2>Qué es Galletapp</h2>
