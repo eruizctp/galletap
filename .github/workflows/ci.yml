@@ -25,7 +25,7 @@ jobs:
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://ejemplo.supabase.co
-          VITE_SUPABASE_ANON_KEY: ejemplo
+          VITE_SUPABASE_PUBLISHABLE_KEY: ejemplo
 
   base-de-datos:
     runs-on: ubuntu-latest

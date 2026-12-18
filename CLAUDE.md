@@ -38,7 +38,7 @@ supabase/
 - **Cambios de base solo con una migración nueva** (`supabase migration new <nombre>`), nunca editando una migración ya unida ni a mano en el panel. `migraciones.yml` las aplica sola al unir a `main`.
 - Toda regla nueva va con su prueba en `supabase/tests/flujo.sql` (o un archivo nuevo) y su verificación en `correr.sh`.
 - Las tablas tienen RLS activo. Los teléfonos solo se entregan entre organizador y confirmados (`contactos_partido`).
-- Variables `VITE_*` son públicas (van al navegador). Las claves secretas (`SUPABASE_SERVICE_ROLE_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`) solo en Vercel, sin prefijo.
+- Variables `VITE_*` son públicas (van al navegador). Las claves secretas (`SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`) solo en Vercel, sin prefijo.
 - Antes de abrir un PR: `cd frontend && npm run typecheck && npm run lint && npm run build`, y `supabase/tests/correr.sh` con un Postgres local.
 
 ## Diseño
